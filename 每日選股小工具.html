@@ -1,0 +1,1346 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>每日選股小工具</title>
+  <!-- Load Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans TC', 'sans-serif'],
+          },
+          colors: {
+            canvas: '#0b1120',
+            card: '#131c2e',
+            borderline: '#1e293b',
+            accent: '#10b981'
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #0b1120;
+      color: #f1f5f9;
+      -webkit-tap-highlight-color: transparent;
+    }
+    @keyframes pulse-rose {
+      0%, 100% { border-color: rgba(244, 63, 94, 0.95); box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.35); }
+      50% { border-color: rgba(244, 63, 94, 0.5); box-shadow: 0 0 0 6px rgba(244, 63, 94, 0); }
+    }
+    .alert-rose {
+      animation: pulse-rose 1.6s infinite;
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      opacity: 1;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen font-sans antialiased pb-16">
+
+  <!-- Sticky Top Header + Sticky Segmented 3-Tab Navigation -->
+  <header class="sticky top-0 z-30 bg-[#0b1120]/90 backdrop-blur-md border-b border-[#1e293b]">
+    <div class="max-w-lg mx-auto px-4 pt-3 pb-2.5 space-y-2.5">
+      <!-- App Title Row -->
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#10b981] to-teal-600 text-slate-950 flex items-center justify-center shadow-lg shadow-emerald-500/20 font-extrabold text-base">
+            選
+          </div>
+          <div>
+            <h1 class="text-sm font-bold tracking-tight text-white leading-tight">每日選股小工具</h1>
+            <p class="text-[11px] text-slate-400">極簡數字 · 三段覆盤 · 嚴守紀律</p>
+          </div>
+        </div>
+        <!-- Settings / Backup Button -->
+        <button id="openSettingsBtn" aria-label="備份與設定" class="p-2.5 rounded-xl bg-[#131c2e] border border-[#1e293b] text-slate-300 hover:text-white hover:border-slate-600 active:scale-95 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Sticky Top 3-Tab Segmented Navigation (Never blocked by Netlify badge or mobile home bar) -->
+      <nav class="grid grid-cols-3 p-1 rounded-xl bg-[#131c2e] border border-[#1e293b]" aria-label="主要分頁導覽">
+        <button data-tab="watchlist" class="nav-tab flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-bold bg-[#10b981] text-slate-950 shadow-sm transition">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+          </svg>
+          <span>鎖股觀察</span>
+        </button>
+        <button data-tab="entry" class="nav-tab flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+          </svg>
+          <span>進場計算</span>
+        </button>
+        <button data-tab="positions" class="nav-tab relative flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+          </svg>
+          <span>持股 Review</span>
+          <span id="navAlertDot" class="hidden absolute top-1.5 right-2 w-2 h-2 rounded-full bg-rose-500"></span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-lg mx-auto px-4 pt-4 space-y-4">
+
+    <!-- ==================== TAB 1: 鎖股觀察 ==================== -->
+    <section id="tab-watchlist" class="space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base font-bold text-white">鎖股觀察名單</h2>
+          <p class="text-[11px] text-slate-400">紅K強度 × 影線 × 量比，覆蓋最新數據保留日記</p>
+        </div>
+        <button id="openWatchModalBtn" class="shrink-0 px-3.5 py-2.5 rounded-xl bg-[#10b981] hover:bg-emerald-400 text-slate-950 font-bold text-xs shadow-lg shadow-emerald-500/20 active:scale-95 transition flex items-center gap-1">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path>
+          </svg>
+          <span>新增鎖股</span>
+        </button>
+      </div>
+
+      <div id="watchlistContainer" class="space-y-3"></div>
+    </section>
+
+    <!-- ==================== TAB 2: 進場計算 ==================== -->
+    <section id="tab-entry" class="space-y-4 hidden">
+      <!-- Quick Import from Watchlist -->
+      <div class="bg-[#131c2e] rounded-2xl p-4 border border-[#1e293b] space-y-2.5">
+        <div class="flex items-center justify-between">
+          <label class="text-xs font-bold text-slate-200 flex items-center gap-1.5">
+            <span>📥</span> 從鎖股觀察帶入
+          </label>
+          <button id="resetEntryBtn" class="text-[11px] text-slate-400 hover:text-emerald-400 transition">清空重填</button>
+        </div>
+        <select id="entryWatchSelect" class="w-full px-3 py-2.5 rounded-xl bg-[#0b1120] border border-[#1e293b] text-xs font-medium text-slate-200 focus:outline-none focus:ring-2 focus:ring-[#10b981]">
+          <option value="">-- 選擇鎖股名單自動填入 --</option>
+        </select>
+      </div>
+
+      <!-- Red K Confirmation Card -->
+      <div class="bg-[#131c2e] rounded-2xl p-4 border border-[#1e293b] space-y-3">
+        <label class="flex items-start gap-3 p-3 rounded-xl bg-[#0b1120] border border-[#1e293b] cursor-pointer">
+          <input type="checkbox" id="entryChkRedK" class="mt-0.5 w-4 h-4 accent-rose-500 rounded">
+          <div class="text-xs leading-relaxed">
+            <div class="font-bold text-white">今日收盤前確定收紅 K</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">嚴格紀律：收紅 K 確認買盤力道才進場</div>
+          </div>
+        </label>
+        <div id="entryRedKWarning" class="px-3.5 py-2.5 rounded-xl bg-amber-500/10 border border-amber-500/40 text-amber-300 text-xs font-bold flex items-center gap-2">
+          <span>🟡</span>
+          <span>忍住，先別進場！確認收紅 K 後再出手。</span>
+        </div>
+      </div>
+
+      <!-- Entry Calculator Card -->
+      <div class="bg-[#131c2e] rounded-2xl p-4 border border-[#1e293b] space-y-3.5">
+        <h3 class="text-xs font-bold text-slate-200 flex items-center gap-1.5">
+          <span>🧮</span> 零股資金與紀律價位試算
+        </h3>
+
+        <div class="grid grid-cols-5 gap-2.5">
+          <div class="col-span-2">
+            <label class="block text-[11px] text-slate-400 mb-1">股號 *</label>
+            <input type="text" id="entryCode" placeholder="如 2609" class="w-full px-3 py-2.5 rounded-xl bg-[#0b1120] border border-[#1e293b] text-sm font-bold text-white focus:outline-none focus:ring-2 focus:ring-[#10b981]">
+          </div>
+          <div class="col-span-3">
+            <label class="block text-[11px] text-slate-400 mb-1">股名</label>
+            <input type="text" id="entryName" placeholder="如 陽明" class="w-full px-3 py-2.5 rounded-xl bg-[#0b1120] border border-[#1e293b] text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#10b981]">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">本金預算</label>
+            <input type="number" id="entryCapital" value="6000" min="100" step="100" inputmode="numeric" class="w-full px-2.5 py-2.5 rounded-xl bg-[#0b1120] border border-[#1e293b] text-sm font-bold text-white focus:outline-none focus:ring-2 focus:ring-[#10b981]">
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">委賣價 *</label>
+            <input type="number" id="entryAskPrice" placeholder="如 46.8" step="0.01" inputmode="decimal" class="w-full px-2.5 py-2.5 rounded-xl bg-[#0b1120] border border-emerald-500/60 text-sm font-bold text-emerald-400 focus:outline-none focus:ring-2 focus:ring-[#10b981]">
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">盤中總量(張)</label>
+            <input type="number" id="entryVolume" placeholder="如 1500" inputmode="numeric" class="w-full px-2.5 py-2.5 rounded-xl bg-[#0b1120] border border-[#1e293b] text-sm font-bold text-white focus:outline-none focus:ring-2 focus:ring-[#10b981]">
+          </div>
+        </div>
+
+        <!-- Low Volume Warning -->
+        <div id="entryVolWarn" class="hidden px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-500/40 text-amber-300 text-[11px] font-semibold">
+          ⚠️ 盤中總量 &lt; 500 張，流動性偏低，零股可能不易成交！
+        </div>
+
+        <!-- Stop-loss Inputs -->
+        <div class="pt-2 border-t border-[#1e293b] space-y-2.5">
+          <div class="text-[11px] font-semibold text-slate-300">停損規則：&lt;5% 守上漲轉折最低點；≥5% 守進場紅K最低點</div>
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label class="block text-[10px] text-slate-400 mb-1">紅K漲幅 (%)</label>
+              <input type="number" id="entryRedKPct" placeholder="如 4.2" step="0.1" inputmode="decimal" class="w-full px-2.5 py-2 rounded-xl bg-[#0b1120] border border-[#1e293b] text-sm font-bold text-white focus:outline-none focus:ring-2 focus:ring-[#10b981]">
+            </div>
+            <div>
+              <label class="block text-[10px] text-slate-400 mb-1">進場紅K最低</label>
+              <input type="number" id="entryRedKLow" placeholder="如 45.0" step="0.01" inputmode="decimal" class="w-full px-2.5 py-2 rounded-xl bg-[#0b1120] border border-[#1e293b] text-sm font-bold text-white focus:outline-none focus:ring-2 focus:ring-[#10b981]">
+            </div>
+            <div>
+              <label class="block text-[10px] text-slate-400 mb-1">上漲轉折最低</label>
+              <input type="number" id="entryPivotLow" placeholder="如 43.8" step="0.01" inputmode="decimal" class="w-full px-2.5 py-2 rounded-xl bg-[#0b1120] border border-[#1e293b] text-sm font-bold text-white focus:outline-none focus:ring-2 focus:ring-[#10b981]">
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Calculation Summary -->
+        <div class="grid grid-cols-2 gap-2.5 pt-1">
+          <div class="p-3 rounded-xl bg-[#0b1120] border border-[#1e293b]">
+            <div class="text-[10px] text-slate-400">建議委託價 (+1 檔)</div>
+            <div class="text-xl font-bold text-emerald-400 mt-0.5" id="calcBidPrice">--</div>
+            <div class="text-[10px] text-slate-500 mt-0.5" id="calcTickText">升降單位: --</div>
+          </div>
+          <div class="p-3 rounded-xl bg-[#0b1120] border border-[#1e293b]">
+            <div class="text-[10px] text-slate-400">可買零股股數 / 花費</div>
+            <div class="text-xl font-bold text-white mt-0.5" id="calcShares">--</div>
+            <div class="text-[10px] text-slate-500 mt-0.5" id="calcCostText">預留 20 元手續費緩衝</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <div class="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/30">
+            <div class="text-[10px] text-rose-300">停損防守價</div>
+            <div class="text-sm font-bold text-rose-400 mt-0.5" id="calcSLPrice">--</div>
+            <div class="text-[9px] text-rose-300/80 mt-0.5 leading-tight" id="calcSLRule">等待輸入漲幅</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30">
+            <div class="text-[10px] text-amber-300">+10% 啟動MA5</div>
+            <div class="text-sm font-bold text-amber-400 mt-0.5" id="calcTP10">--</div>
+            <div class="text-[9px] text-amber-300/80 mt-0.5 leading-tight">破MA5停利基準</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30">
+            <div class="text-[10px] text-emerald-300">+20% 高檔警戒</div>
+            <div class="text-sm font-bold text-emerald-400 mt-0.5" id="calcTP20">--</div>
+            <div class="text-[9px] text-emerald-300/80 mt-0.5 leading-tight">留意爆量長黑</div>
+          </div>
+        </div>
+
+        <!-- Buy Reason -->
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-300 mb-1">📝 買進理由（帶入鎖股理由，供日後覆盤）</label>
+          <textarea id="entryBuyReason" rows="2" placeholder="記錄進場當下的確認理由..." class="w-full px-3 py-2 rounded-xl bg-[#0b1120] border border-[#1e293b] text-xs text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#10b981]"></textarea>
+        </div>
+
+        <button id="confirmEntryBtn" class="w-full py-3 rounded-xl bg-[#10b981] hover:bg-emerald-400 active:scale-[0.98] text-slate-950 font-bold text-sm shadow-lg shadow-emerald-500/20 transition">
+          確認進場並轉入持股 Review
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: 持股 Review & 歷史覆盤 ==================== -->
+    <section id="tab-positions" class="space-y-4 hidden">
+      <!-- Sub-tab Switcher -->
+      <div class="grid grid-cols-2 p-1 rounded-xl bg-[#131c2e] border border-[#1e293b]">
+        <button id="subTabActiveBtn" class="py-2 rounded-lg text-xs font-bold bg-[#1e293b] text-white transition">持股中 (<span id="activeCountBadge">0</span>)</button>
+        <button id="subTabHistoryBtn" class="py-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition">歷史覆盤 (<span id="historyCountBadge">0</span>)</button>
+      </div>
+
+      <!-- Active Positions View -->
+      <div id="activePositionsView" class="space-y-3"></div>
+
+      <!-- History Review View -->
+      <div id="historyReviewView" class="space-y-3 hidden"></div>
+    </section>
+
+  </main>
+
+  <!-- ==================== MODAL: 新增 / 編輯鎖股 ==================== -->
+  <div id="watchModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-[#131c2e] border-t sm:border border-[#1e293b] w-full max-w-lg rounded-t-3xl sm:rounded-2xl p-5 space-y-3.5 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-white" id="watchModalTitle">新增鎖定股票</h3>
+        <button id="closeWatchModalBtn" class="p-1.5 rounded-lg bg-[#0b1120] border border-[#1e293b] text-slate-400 hover:text-white">✕</button>
+      </div>
+      <input type="hidden" id="editWatchId">
+
+      <!-- Stock Code & Name -->
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-[11px] text-slate-400 mb-1">股號 *</label>
+          <input type="text" id="wCode" placeholder="如 2609" class="w-full px-3 py-2.5 rounded-xl bg-[#0b1120] border border-[#1e293b] text-sm font-bold text-white focus:outline-none focus:ring-2 focus:ring-[#10b981]">
+        </div>
+        <div>
+          <label class="block text-[11px] text-slate-400 mb-1">股名 *</label>
+          <input type="text" id="wName" placeholder="如 陽明" class="w-full px-3 py-2.5 rounded-xl bg-[#0b1120] border border-[#1e293b] text-sm font-bold text-white focus:outline-none focus:ring-2 focus:ring-[#10b981]">
+        </div>
+      </div>
+
+      <!-- Close Price, Volume, Days -->
+      <div class="grid grid-cols-3 gap-2">
+        <div>
+          <label class="block text-[11px] text-slate-400 mb-1">收盤價 (元)</label>
+          <input type="number" id="wPrice" step="0.01" inputmode="decimal" placeholder="<50 親民" class="w-full px-2.5 py-2.5 rounded-xl bg-[#0b1120] border border-[#1e293b] text-sm font-bold text-white focus:outline-none focus:ring-2 focus:ring-[#10b981]">
+        </div>
+        <div>
+          <label class="block text-[11px] text-slate-400 mb-1">成交量 (張)</label>
+          <input type="number" id="wVolume" inputmode="numeric" placeholder=">=1000" class="w-full px-2.5 py-2.5 rounded-xl bg-[#0b1120] border border-[#1e293b] text-sm font-bold text-white focus:outline-none focus:ring-2 focus:ring-[#10b981]">
+        </div>
+        <div>
+          <label class="block text-[11px] text-slate-400 mb-1">追蹤天數</label>
+          <input type="number" id="wDays" min="0" value="0" inputmode="numeric" class="w-full px-2.5 py-2.5 rounded-xl bg-[#0b1120] border border-[#1e293b] text-sm font-bold text-white focus:outline-none focus:ring-2 focus:ring-[#10b981]">
+        </div>
+      </div>
+
+      <!-- Volume Ratio & Status Chips -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <label class="text-[11px] text-slate-400">量比（昨日倍數，輸入自動選狀態）</label>
+          <input type="number" id="wVolRatio" step="0.1" min="0" inputmode="decimal" placeholder="如 2.1" class="w-24 px-2.5 py-1.5 rounded-lg bg-[#0b1120] border border-[#1e293b] text-xs font-bold text-emerald-400 text-center focus:outline-none focus:ring-2 focus:ring-[#10b981]">
+        </div>
+        <div class="grid grid-cols-2 gap-1.5" id="volStatusGroup">
+          <button type="button" data-vs="爆大量 (≥2倍)" class="vs-btn py-2 px-2 rounded-xl text-[11px] font-bold border border-[#1e293b] bg-[#0b1120] text-slate-400 transition">爆大量 (≥2倍)</button>
+          <button type="button" data-vs="溫和出量 (1.2~1.9倍)" class="vs-btn py-2 px-2 rounded-xl text-[11px] font-bold border border-[#1e293b] bg-[#0b1120] text-slate-400 transition">溫和出量 (1.2~1.9倍)</button>
+          <button type="button" data-vs="量平" class="vs-btn py-2 px-2 rounded-xl text-[11px] font-bold border border-[#1e293b] bg-[#0b1120] text-slate-400 transition">量平</button>
+          <button type="button" data-vs="量縮 (<0.8倍)" class="vs-btn py-2 px-2 rounded-xl text-[11px] font-bold border border-[#1e293b] bg-[#0b1120] text-slate-400 transition">量縮 (&lt;0.8倍)</button>
+        </div>
+      </div>
+
+      <!-- K-Bar Strength (Single Select) -->
+      <div>
+        <label class="block text-[11px] text-slate-400 mb-1.5">紅 K 實體強度（單選）</label>
+        <div class="grid grid-cols-4 gap-1.5" id="kBarGroup">
+          <button type="button" data-k="大紅K" class="k-btn py-2 rounded-xl text-xs font-bold border border-[#1e293b] bg-[#0b1120] text-slate-400 transition">大紅K</button>
+          <button type="button" data-k="中紅K" class="k-btn py-2 rounded-xl text-xs font-bold border border-[#1e293b] bg-[#0b1120] text-slate-400 transition">中紅K</button>
+          <button type="button" data-k="小紅K" class="k-btn py-2 rounded-xl text-xs font-bold border border-[#1e293b] bg-[#0b1120] text-slate-400 transition">小紅K</button>
+          <button type="button" data-k="十字/變盤" class="k-btn py-2 rounded-xl text-xs font-bold border border-[#1e293b] bg-[#0b1120] text-slate-400 transition">十字/變盤</button>
+        </div>
+      </div>
+
+      <!-- Shadow Status (Multi-Select) -->
+      <div>
+        <label class="block text-[11px] text-slate-400 mb-1.5">影線狀況（可複選）</label>
+        <div class="grid grid-cols-3 gap-1.5" id="shadowGroup">
+          <button type="button" data-sh="長上影線" class="sh-btn py-2 rounded-xl text-[11px] font-bold border border-[#1e293b] bg-[#0b1120] text-slate-400 transition">長上影線</button>
+          <button type="button" data-sh="長下影線" class="sh-btn py-2 rounded-xl text-[11px] font-bold border border-[#1e293b] bg-[#0b1120] text-slate-400 transition">長下影線</button>
+          <button type="button" data-sh="幾乎無影線" class="sh-btn py-2 rounded-xl text-[11px] font-bold border border-[#1e293b] bg-[#0b1120] text-slate-400 transition">幾乎無影線</button>
+        </div>
+      </div>
+
+      <!-- MA & Position Checkboxes -->
+      <div>
+        <label class="block text-[11px] text-slate-400 mb-1.5">均線與位階勾選</label>
+        <div class="grid grid-cols-2 gap-2">
+          <label class="flex items-center gap-2 p-2.5 rounded-xl bg-[#0b1120] border border-[#1e293b] text-xs text-slate-200 cursor-pointer">
+            <input type="checkbox" id="wAboveMA20" class="w-4 h-4 accent-[#10b981]">
+            <span>股價在月線之上</span>
+          </label>
+          <label class="flex items-center gap-2 p-2.5 rounded-xl bg-[#0b1120] border border-[#1e293b] text-xs text-slate-200 cursor-pointer">
+            <input type="checkbox" id="wMultiMA" class="w-4 h-4 accent-[#10b981]">
+            <span>均線多排（三線/四線）</span>
+          </label>
+          <label class="flex items-center gap-2 p-2.5 rounded-xl bg-[#0b1120] border border-[#1e293b] text-xs text-slate-200 cursor-pointer">
+            <input type="checkbox" id="wMA60Press" class="w-4 h-4 accent-amber-500">
+            <span>季線上有壓</span>
+          </label>
+          <label class="flex items-center gap-2 p-2.5 rounded-xl bg-[#0b1120] border border-[#1e293b] text-xs text-slate-200 cursor-pointer">
+            <input type="checkbox" id="wHighLimit" class="w-4 h-4 accent-amber-500">
+            <span>高檔漲停等回檔</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Lock Reason / Daily Journal Log -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <label class="text-[11px] font-semibold text-slate-300">📝 鎖股理由 / 追蹤日記</label>
+          <button type="button" id="appendTodayLogBtn" class="px-3 py-1.5 rounded-lg bg-[#10b981]/20 border border-[#10b981]/50 text-emerald-300 text-[11px] font-bold hover:bg-[#10b981]/30 active:scale-95 transition">
+            ＋今日追蹤紀錄
+          </button>
+        </div>
+        <textarea id="wReason" rows="3" placeholder="直接覆蓋今天最新數字，舊的過程用「＋今日追蹤紀錄」接龍保留..." class="w-full px-3 py-2 rounded-xl bg-[#0b1120] border border-[#1e293b] text-xs text-white leading-relaxed focus:outline-none focus:ring-2 focus:ring-[#10b981]"></textarea>
+      </div>
+
+      <button id="saveWatchBtn" class="w-full py-3 rounded-xl bg-[#10b981] hover:bg-emerald-400 text-slate-950 font-bold text-sm transition">
+        儲存鎖股資料
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: 賣出結案並寫覆盤 ==================== -->
+  <div id="closePosModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#131c2e] border border-[#1e293b] w-full max-w-sm rounded-2xl p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-white">賣出結案並寫覆盤</h3>
+        <button id="closePosCancelBtn" class="p-1.5 rounded-lg bg-[#0b1120] border border-[#1e293b] text-slate-400">✕</button>
+      </div>
+      <div class="text-xs text-slate-400" id="closePosInfo"></div>
+      <input type="hidden" id="closePosId">
+      <div>
+        <label class="block text-[11px] text-slate-400 mb-1">出場價格 (元) *</label>
+        <input type="number" id="closeSellPrice" step="0.01" inputmode="decimal" class="w-full px-3 py-2.5 rounded-xl bg-[#0b1120] border border-[#1e293b] text-sm font-bold text-white focus:outline-none focus:ring-2 focus:ring-[#10b981]">
+      </div>
+      <div>
+        <label class="block text-[11px] font-semibold text-slate-300 mb-1">📝 出場 / 停損停利理由 *</label>
+        <textarea id="closeExitReason" rows="2" placeholder="例如：獲利達10%後收盤跌破MA5停利出場..." class="w-full px-3 py-2 rounded-xl bg-[#0b1120] border border-[#1e293b] text-xs text-white focus:outline-none focus:ring-2 focus:ring-[#10b981]"></textarea>
+      </div>
+      <button id="confirmClosePosBtn" class="w-full py-3 rounded-xl bg-[#10b981] hover:bg-emerald-400 text-slate-950 font-bold text-sm transition">
+        確認結案並寫入歷史覆盤
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: 設定 / 備份 ==================== -->
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#131c2e] border border-[#1e293b] w-full max-w-sm rounded-2xl p-5 space-y-3.5">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-white">備份與資料管理</h3>
+        <button id="closeSettingsBtn" class="p-1.5 rounded-lg bg-[#0b1120] border border-[#1e293b] text-slate-400">✕</button>
+      </div>
+      <p class="text-[11px] text-slate-400 leading-relaxed">所有紀錄均自動保存在本機瀏覽器（localStorage）。換手機或清除快取前，請先匯出 JSON 備份。</p>
+      <button id="exportJsonBtn" class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-white text-slate-950 text-xs font-bold flex items-center justify-center gap-2 transition">
+        <span>⬇️</span> 匯出 JSON 備份檔
+      </button>
+      <label class="w-full py-2.5 rounded-xl bg-[#0b1120] border border-[#1e293b] hover:border-slate-600 text-white text-xs font-bold flex items-center justify-center gap-2 cursor-pointer transition">
+        <span>⬆️</span> 匯入 JSON 備份還原
+        <input type="file" id="importJsonInput" accept=".json" class="hidden">
+      </label>
+      <button id="restoreSampleBtn" class="w-full py-2.5 rounded-xl bg-[#10b981]/15 border border-[#10b981]/40 text-emerald-300 text-xs font-bold hover:bg-[#10b981]/25 transition">
+        🔄 還原預設範例資料
+      </button>
+      <div class="pt-2 border-t border-[#1e293b]">
+        <button id="clearAllDataBtn" class="w-full py-2.5 rounded-xl bg-rose-500/10 border border-rose-500/40 text-rose-400 text-xs font-bold hover:bg-rose-500/20 transition">
+          🗑️ 清除所有本機資料
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-28 left-1/2 -translate-x-1/2 z-[60] px-4 py-2 rounded-xl bg-[#10b981] text-slate-950 text-xs font-bold shadow-xl opacity-0 pointer-events-none transition-all duration-300 whitespace-nowrap"></div>
+
+  <script>
+    const STORAGE_KEY = 'daily_stock_picker_v2_top_tabs';
+
+    function todayISO() {
+      return new Date().toISOString().split('T')[0];
+    }
+    function todayShortMMDD() {
+      const d = new Date();
+      return `${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}`;
+    }
+    function daysAgoISO(days) {
+      const d = new Date();
+      d.setDate(d.getDate() - days);
+      return d.toISOString().split('T')[0];
+    }
+    function daysBetween(dateStr) {
+      if (!dateStr) return 0;
+      const start = new Date(dateStr + 'T00:00:00');
+      const now = new Date(todayISO() + 'T00:00:00');
+      return Math.max(0, Math.floor((now - start) / 86400000));
+    }
+
+    const SAMPLE_STATE = {
+      capital: 6000,
+      watchlist: [
+        {
+          id: 'sample-w-2609',
+          code: '2609',
+          name: '陽明(範例)',
+          price: 46.8,
+          volume: 1850,
+          volRatio: 2.1,
+          volStatus: '爆大量 (≥2倍)',
+          kBar: '大紅K',
+          shadows: ['幾乎無影線'],
+          aboveMA20: true,
+          multiMA: true,
+          ma60Press: false,
+          highLimit: false,
+          days: 2,
+          reason: '12/18：均線糾結兩週後剛帶量突破月線，價格在50元以下親民好入手。\n12/20：爆大量收大紅K且幾乎無影線，準備隔天盤中確認出手。'
+        }
+      ],
+      positions: [
+        {
+          id: 'sample-p-2344',
+          code: '2344',
+          name: '華邦電(範例)',
+          entryDate: daysAgoISO(3),
+          buyPrice: 24.5,
+          shares: 240,
+          stopLoss: 23.6,
+          tp10: 26.95,
+          tp20: 29.4,
+          currentPrice: 25.1,
+          ma5: 24.8,
+          yestLow: 24.6,
+          sigHeadLow: false,
+          sigSurgeDump: false,
+          sigEngulfing: false,
+          lockReason: '均線多排，量比 1.6 倍溫和出量突破月線。',
+          buyReason: '收盤前確認收中紅K，漲幅約3.5%守轉折最低點23.6元。'
+        }
+      ],
+      history: []
+    };
+
+    let state = loadState();
+    let modalVolStatus = '';
+    let modalKBar = '大紅K';
+    let modalShadows = [];
+    let entrySourceWatchId = null;
+    let entrySourceLockReason = '';
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(SAMPLE_STATE));
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('opacity-0', 'pointer-events-none', '-translate-y-2');
+      t.classList.add('opacity-100', 'translate-y-0');
+      setTimeout(() => {
+        t.classList.remove('opacity-100', 'translate-y-0');
+        t.classList.add('opacity-0', 'pointer-events-none', '-translate-y-2');
+      }, 2200);
+    }
+
+    // Copy stock code for Sanzhu App
+    window.copyCode = function(code) {
+      const ta = document.createElement('textarea');
+      ta.value = code;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast(`已複製 ${code}，可直接貼到三竹 App 查圖！`);
+    };
+
+    function getTickSize(price) {
+      if (price < 10) return 0.01;
+      if (price < 50) return 0.05;
+      if (price < 100) return 0.1;
+      if (price < 500) return 0.5;
+      if (price < 1000) return 1.0;
+      return 5.0;
+    }
+
+    // Watchlist Auto-Certification Logic
+    function getWatchCert(w) {
+      if (!w.aboveMA20) {
+        return { text: '❌ 未突破月線(剔除)', cls: 'bg-rose-500/15 text-rose-400 border-rose-500/30' };
+      }
+      if (!w.multiMA) {
+        return { text: '❌ 均線未多排', cls: 'bg-rose-500/15 text-rose-400 border-rose-500/30' };
+      }
+      if (!w.volume || Number(w.volume) < 1000) {
+        return { text: '❌ 成交量<1000張', cls: 'bg-rose-500/15 text-rose-400 border-rose-500/30' };
+      }
+      if (w.highLimit) {
+        return { text: '⏳ 高檔漲停，等回檔', cls: 'bg-amber-500/15 text-amber-300 border-amber-500/30' };
+      }
+
+      let base = '';
+      let cls = 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40';
+      if (w.kBar === '大紅K') {
+        base = '🔥 1.大紅K起漲認證(優先看)';
+      } else if (w.kBar === '中紅K') {
+        base = '✨ 2.中紅K起漲認證';
+      } else if (w.kBar === '小紅K') {
+        base = '👍 3.小紅K起漲認證';
+        cls = 'bg-teal-500/15 text-teal-300 border-teal-500/40';
+      } else {
+        base = '⚠️ 十字/變盤線觀察';
+        cls = 'bg-amber-500/15 text-amber-300 border-amber-500/30';
+      }
+
+      if (w.ma60Press) base += ' / 注意季線上有壓';
+      if (Array.isArray(w.shadows) && w.shadows.includes('長上影線')) {
+        base += ' / 上影線賣壓重';
+      }
+
+      return { text: base, cls };
+    }
+
+    // MA5 Short-Term Long Discipline Engine
+    function evaluateMA5Rule(p) {
+      const reached10 = p.currentPrice >= p.tp10;
+      const belowMA5 = p.ma5 > 0 && p.currentPrice < p.ma5;
+      const belowYestLow = p.yestLow > 0 && p.currentPrice < p.yestLow;
+
+      if (p.currentPrice <= p.stopLoss) {
+        return {
+          text: '🔴 觸及停損！嚴格執行賣出！',
+          sub: `最新價已跌破停損防守價 (${p.stopLoss})`,
+          badgeCls: 'bg-rose-600 text-white',
+          cardCls: 'border-rose-500 alert-rose'
+        };
+      }
+      if (p.sigEngulfing) {
+        return {
+          text: '🔴 當天全部停利！',
+          sub: '高檔出現長黑吞噬訊號',
+          badgeCls: 'bg-rose-600 text-white',
+          cardCls: 'border-rose-500 alert-rose'
+        };
+      }
+      if (p.sigSurgeDump) {
+        return {
+          text: '🟠 今日收盤停利一半，次日下跌全出！',
+          sub: '急漲3天+/獲利≥20% 出現爆量長黑或長上影線',
+          badgeCls: 'bg-amber-500 text-slate-950',
+          cardCls: 'border-amber-500/70'
+        };
+      }
+      if (reached10 && belowMA5) {
+        return {
+          text: '🟡 獲利達10%且跌破MA5，啟動停利出場！',
+          sub: `已超過 +10% 門檻 (${p.tp10}) 且收盤破 MA5 (${p.ma5})`,
+          badgeCls: 'bg-amber-400 text-slate-950',
+          cardCls: 'border-amber-400/70'
+        };
+      }
+      if (!reached10 && (p.sigHeadLow || belowMA5 || belowYestLow)) {
+        return {
+          text: '🟡 盤整/轉弱訊號，建議小賠或小賺出場！',
+          sub: '未達10%且出現頭頭低、跌破MA5或跌破昨日最低',
+          badgeCls: 'bg-amber-500/20 text-amber-300 border border-amber-500/40',
+          cardCls: 'border-amber-500/50'
+        };
+      }
+      return {
+        text: '🟢 續抱觀察中',
+        sub: p.currentPrice >= p.tp20 ? '已達 +20% 高檔區，密切留意爆量長黑訊號' : '股價在安全區間之上，依紀律續抱',
+        badgeCls: 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30',
+        cardCls: 'border-[#1e293b]'
+      };
+    }
+
+    // Tab Switching
+    function switchTab(tab) {
+      document.getElementById('tab-watchlist').classList.toggle('hidden', tab !== 'watchlist');
+      document.getElementById('tab-entry').classList.toggle('hidden', tab !== 'entry');
+      document.getElementById('tab-positions').classList.toggle('hidden', tab !== 'positions');
+
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        if (active) {
+          btn.classList.add('bg-[#10b981]', 'text-slate-950', 'font-bold', 'shadow-sm');
+          btn.classList.remove('text-slate-400', 'font-semibold', 'hover:text-white');
+        } else {
+          btn.classList.remove('bg-[#10b981]', 'text-slate-950', 'font-bold', 'shadow-sm');
+          btn.classList.add('text-slate-400', 'font-semibold', 'hover:text-white');
+        }
+      });
+      if (tab === 'entry') populateEntrySelect();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    document.querySelectorAll('.nav-tab').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+    // Tab 3 Sub-tabs
+    const subTabActiveBtn = document.getElementById('subTabActiveBtn');
+    const subTabHistoryBtn = document.getElementById('subTabHistoryBtn');
+    subTabActiveBtn.addEventListener('click', () => {
+      subTabActiveBtn.className = 'py-2 rounded-lg text-xs font-bold bg-[#1e293b] text-white transition';
+      subTabHistoryBtn.className = 'py-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition';
+      document.getElementById('activePositionsView').classList.remove('hidden');
+      document.getElementById('historyReviewView').classList.add('hidden');
+    });
+    subTabHistoryBtn.addEventListener('click', () => {
+      subTabHistoryBtn.className = 'py-2 rounded-lg text-xs font-bold bg-[#1e293b] text-white transition';
+      subTabActiveBtn.className = 'py-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition';
+      document.getElementById('activePositionsView').classList.add('hidden');
+      document.getElementById('historyReviewView').classList.remove('hidden');
+    });
+
+    // ==================== RENDER WATCHLIST ====================
+    function renderWatchlist() {
+      const box = document.getElementById('watchlistContainer');
+      if (state.watchlist.length === 0) {
+        box.innerHTML = `<div class="bg-[#131c2e] border border-[#1e293b] rounded-2xl p-8 text-center text-xs text-slate-500">尚無鎖定股票，點擊右上角「＋ 新增鎖股」開始追蹤！</div>`;
+        return;
+      }
+
+      box.innerHTML = state.watchlist.map(w => {
+        const cert = getWatchCert(w);
+        const isCheap = w.price && Number(w.price) < 50;
+        const volOk = w.volume && Number(w.volume) >= 1000;
+        const shadowTags = (Array.isArray(w.shadows) ? w.shadows : []).map(s =>
+          `<span class="px-2 py-0.5 rounded-md bg-slate-800 border border-slate-700 text-slate-300 text-[10px] font-semibold">${s}</span>`
+        ).join('');
+
+        return `
+          <div class="bg-[#131c2e] border border-[#1e293b] rounded-2xl p-4 space-y-3 shadow-sm">
+            <!-- Header Row -->
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-base font-bold text-white">${w.code} ${w.name}</span>
+                  ${isCheap ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">親民價</span>` : ''}
+                </div>
+                <div class="text-[11px] text-slate-400 mt-1 flex items-center gap-2 flex-wrap">
+                  <span>收盤 <strong class="text-slate-100">${w.price || '--'}</strong></span>
+                  <span>量 <strong class="${volOk ? 'text-emerald-400' : 'text-rose-400'}">${w.volume || '--'}張</strong></span>
+                  <span>追蹤 <strong class="text-amber-300">${w.days || 0}</strong> 天</span>
+                </div>
+              </div>
+              <!-- Quick Days Stepper -->
+              <div class="flex items-center gap-1 bg-[#0b1120] border border-[#1e293b] rounded-lg px-1.5 py-1 shrink-0">
+                <button onclick="stepWatchDays('${w.id}', -1)" class="w-5 h-5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold">-</button>
+                <span class="text-[10px] text-slate-400 px-0.5">天</span>
+                <button onclick="stepWatchDays('${w.id}', 1)" class="w-5 h-5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold">+</button>
+              </div>
+            </div>
+
+            <!-- K-Bar, Shadows & Volume Ratio Badges -->
+            <div class="flex flex-wrap gap-1.5">
+              ${w.kBar ? `<span class="px-2 py-0.5 rounded-md bg-rose-500/15 border border-rose-500/30 text-rose-300 text-[10px] font-bold">${w.kBar}</span>` : ''}
+              ${shadowTags}
+              ${w.volStatus ? `<span class="px-2 py-0.5 rounded-md bg-sky-500/15 border border-sky-500/30 text-sky-300 text-[10px] font-bold">${w.volStatus}${w.volRatio ? ` (${w.volRatio}x)` : ''}</span>` : (w.volRatio ? `<span class="px-2 py-0.5 rounded-md bg-sky-500/15 border border-sky-500/30 text-sky-300 text-[10px] font-bold">量比 ${w.volRatio}x</span>` : '')}
+            </div>
+
+            <!-- Auto-Certification Banner -->
+            <div class="px-3 py-2 rounded-xl border text-xs font-bold leading-snug ${cert.cls}">
+              ${cert.text}
+            </div>
+
+            <!-- Lock Reason / Daily Journal Log -->
+            ${w.reason ? `
+              <div class="bg-[#0b1120] border border-[#1e293b] rounded-xl p-2.5 space-y-1">
+                <div class="text-[10px] font-semibold text-slate-500">鎖股理由 / 追蹤日記</div>
+                <div class="text-xs text-slate-300 leading-relaxed whitespace-pre-line">${w.reason}</div>
+              </div>
+            ` : ''}
+
+            <!-- Card Action Buttons -->
+            <div class="grid grid-cols-4 gap-1.5 pt-0.5">
+              <button onclick="copyCode('${w.code}')" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold text-slate-200 transition">複製股號</button>
+              <button onclick="editWatch('${w.id}')" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold text-slate-200 transition">編輯</button>
+              <button onclick="toEntry('${w.id}')" class="py-2 rounded-xl bg-[#10b981] hover:bg-emerald-400 text-[11px] font-bold text-slate-950 transition">轉入進場</button>
+              <button onclick="deleteWatch('${w.id}')" class="py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-[11px] font-semibold text-rose-400 transition">刪除</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.stepWatchDays = function(id, delta) {
+      const w = state.watchlist.find(x => x.id === id);
+      if (!w) return;
+      w.days = Math.max(0, (w.days || 0) + delta);
+      saveState();
+      renderWatchlist();
+    };
+
+    window.deleteWatch = function(id) {
+      state.watchlist = state.watchlist.filter(x => x.id !== id);
+      saveState();
+      renderWatchlist();
+      showToast('已刪除該筆鎖股');
+    };
+
+    // ==================== WATCHLIST MODAL HELPERS ====================
+    function syncVolStatusUI() {
+      document.querySelectorAll('.vs-btn').forEach(btn => {
+        const active = btn.dataset.vs === modalVolStatus;
+        btn.className = active
+          ? 'vs-btn py-2 px-2 rounded-xl text-[11px] font-bold border border-sky-400 bg-sky-500/20 text-sky-300 transition'
+          : 'vs-btn py-2 px-2 rounded-xl text-[11px] font-bold border border-[#1e293b] bg-[#0b1120] text-slate-400 transition';
+      });
+    }
+    document.querySelectorAll('.vs-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        modalVolStatus = modalVolStatus === btn.dataset.vs ? '' : btn.dataset.vs;
+        syncVolStatusUI();
+      });
+    });
+
+    // Auto-select volume status based on 量比 input
+    document.getElementById('wVolRatio').addEventListener('input', (e) => {
+      const r = parseFloat(e.target.value);
+      if (isNaN(r) || r <= 0) return;
+      if (r >= 2.0) modalVolStatus = '爆大量 (≥2倍)';
+      else if (r >= 1.2) modalVolStatus = '溫和出量 (1.2~1.9倍)';
+      else if (r < 0.8) modalVolStatus = '量縮 (<0.8倍)';
+      else modalVolStatus = '量平';
+      syncVolStatusUI();
+    });
+
+    function syncKBarUI() {
+      document.querySelectorAll('.k-btn').forEach(btn => {
+        const active = btn.dataset.k === modalKBar;
+        btn.className = active
+          ? 'k-btn py-2 rounded-xl text-xs font-bold border border-[#10b981] bg-emerald-500/20 text-emerald-300 transition'
+          : 'k-btn py-2 rounded-xl text-xs font-bold border border-[#1e293b] bg-[#0b1120] text-slate-400 transition';
+      });
+    }
+    document.querySelectorAll('.k-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        modalKBar = btn.dataset.k;
+        syncKBarUI();
+      });
+    });
+
+    function syncShadowsUI() {
+      document.querySelectorAll('.sh-btn').forEach(btn => {
+        const active = modalShadows.includes(btn.dataset.sh);
+        btn.className = active
+          ? 'sh-btn py-2 rounded-xl text-[11px] font-bold border border-amber-400 bg-amber-500/20 text-amber-300 transition'
+          : 'sh-btn py-2 rounded-xl text-[11px] font-bold border border-[#1e293b] bg-[#0b1120] text-slate-400 transition';
+      });
+    }
+    document.querySelectorAll('.sh-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const val = btn.dataset.sh;
+        if (modalShadows.includes(val)) {
+          modalShadows = modalShadows.filter(s => s !== val);
+        } else {
+          modalShadows.push(val);
+        }
+        syncShadowsUI();
+      });
+    });
+
+    // ＋今日追蹤紀錄 button inside Watchlist modal
+    document.getElementById('appendTodayLogBtn').addEventListener('click', () => {
+      const textarea = document.getElementById('wReason');
+      const daysInput = document.getElementById('wDays');
+      const prefix = `${todayShortMMDD()}：`;
+      textarea.value = textarea.value.trim()
+        ? `${textarea.value.trim()}\n${prefix}`
+        : prefix;
+      daysInput.value = (parseInt(daysInput.value, 10) || 0) + 1;
+      textarea.focus();
+      textarea.setSelectionRange(textarea.value.length, textarea.value.length);
+      showToast('已新增今日日期前綴並將追蹤天數 +1');
+    });
+
+    const watchModal = document.getElementById('watchModal');
+    document.getElementById('openWatchModalBtn').addEventListener('click', () => {
+      document.getElementById('watchModalTitle').textContent = '新增鎖定股票';
+      document.getElementById('editWatchId').value = '';
+      document.getElementById('wCode').value = '';
+      document.getElementById('wName').value = '';
+      document.getElementById('wPrice').value = '';
+      document.getElementById('wVolume').value = '';
+      document.getElementById('wDays').value = '0';
+      document.getElementById('wVolRatio').value = '';
+      document.getElementById('wAboveMA20').checked = true;
+      document.getElementById('wMultiMA').checked = false;
+      document.getElementById('wMA60Press').checked = false;
+      document.getElementById('wHighLimit').checked = false;
+      document.getElementById('wReason').value = '';
+      modalVolStatus = '';
+      modalKBar = '大紅K';
+      modalShadows = [];
+      syncVolStatusUI();
+      syncKBarUI();
+      syncShadowsUI();
+      watchModal.classList.remove('hidden');
+    });
+    document.getElementById('closeWatchModalBtn').addEventListener('click', () => watchModal.classList.add('hidden'));
+
+    window.editWatch = function(id) {
+      const w = state.watchlist.find(x => x.id === id);
+      if (!w) return;
+      document.getElementById('watchModalTitle').textContent = '編輯鎖股（更新今日數據）';
+      document.getElementById('editWatchId').value = w.id;
+      document.getElementById('wCode').value = w.code;
+      document.getElementById('wName').value = w.name;
+      document.getElementById('wPrice').value = w.price || '';
+      document.getElementById('wVolume').value = w.volume || '';
+      document.getElementById('wDays').value = w.days || 0;
+      document.getElementById('wVolRatio').value = w.volRatio || '';
+      document.getElementById('wAboveMA20').checked = !!w.aboveMA20;
+      document.getElementById('wMultiMA').checked = !!w.multiMA;
+      document.getElementById('wMA60Press').checked = !!w.ma60Press;
+      document.getElementById('wHighLimit').checked = !!w.highLimit;
+      document.getElementById('wReason').value = w.reason || '';
+      modalVolStatus = w.volStatus || '';
+      modalKBar = w.kBar || '大紅K';
+      modalShadows = Array.isArray(w.shadows) ? [...w.shadows] : [];
+      syncVolStatusUI();
+      syncKBarUI();
+      syncShadowsUI();
+      watchModal.classList.remove('hidden');
+    };
+
+    document.getElementById('saveWatchBtn').addEventListener('click', () => {
+      const code = document.getElementById('wCode').value.trim();
+      const name = document.getElementById('wName').value.trim();
+      if (!code || !name) {
+        showToast('請輸入股號與股名');
+        return;
+      }
+      const editId = document.getElementById('editWatchId').value;
+      const obj = {
+        id: editId || 'w-' + Date.now(),
+        code,
+        name,
+        price: parseFloat(document.getElementById('wPrice').value) || '',
+        volume: parseInt(document.getElementById('wVolume').value, 10) || 0,
+        volRatio: parseFloat(document.getElementById('wVolRatio').value) || '',
+        volStatus: modalVolStatus,
+        kBar: modalKBar,
+        shadows: [...modalShadows],
+        aboveMA20: document.getElementById('wAboveMA20').checked,
+        multiMA: document.getElementById('wMultiMA').checked,
+        ma60Press: document.getElementById('wMA60Press').checked,
+        highLimit: document.getElementById('wHighLimit').checked,
+        days: parseInt(document.getElementById('wDays').value, 10) || 0,
+        reason: document.getElementById('wReason').value.trim()
+      };
+      if (editId) {
+        const idx = state.watchlist.findIndex(x => x.id === editId);
+        if (idx >= 0) state.watchlist[idx] = obj;
+        showToast('已更新今日鎖股狀態');
+      } else {
+        state.watchlist.unshift(obj);
+        showToast('已新增至鎖股觀察');
+      }
+      saveState();
+      renderWatchlist();
+      watchModal.classList.add('hidden');
+    });
+
+    // ==================== TAB 2: ENTRY CALCULATOR ====================
+    function populateEntrySelect() {
+      const sel = document.getElementById('entryWatchSelect');
+      sel.innerHTML = `<option value="">-- 選擇鎖股名單自動填入 --</option>` +
+        state.watchlist.map(w => `<option value="${w.id}">${w.code} ${w.name} (${w.price || '--'}元)</option>`).join('');
+    }
+
+    document.getElementById('entryWatchSelect').addEventListener('change', (e) => {
+      if (e.target.value) toEntry(e.target.value);
+    });
+
+    window.toEntry = function(id) {
+      const w = state.watchlist.find(x => x.id === id);
+      if (!w) return;
+      entrySourceWatchId = w.id;
+      entrySourceLockReason = w.reason || '';
+      document.getElementById('entryCode').value = w.code;
+      document.getElementById('entryName').value = w.name;
+      document.getElementById('entryAskPrice').value = w.price || '';
+      document.getElementById('entryVolume').value = w.volume || '';
+      document.getElementById('entryBuyReason').value = w.reason || '';
+      calcEntry();
+      switchTab('entry');
+      showToast(`已帶入 ${w.code} ${w.name}`);
+    };
+
+    const entryChkRedK = document.getElementById('entryChkRedK');
+    entryChkRedK.addEventListener('change', () => {
+      document.getElementById('entryRedKWarning').classList.toggle('hidden', entryChkRedK.checked);
+    });
+
+    function calcEntry() {
+      const cap = parseFloat(document.getElementById('entryCapital').value) || 0;
+      const ask = parseFloat(document.getElementById('entryAskPrice').value);
+      const vol = parseInt(document.getElementById('entryVolume').value, 10);
+      const redKPct = parseFloat(document.getElementById('entryRedKPct').value);
+      const redKLow = parseFloat(document.getElementById('entryRedKLow').value);
+      const pivotLow = parseFloat(document.getElementById('entryPivotLow').value);
+
+      document.getElementById('entryVolWarn').classList.toggle('hidden', isNaN(vol) || vol >= 500);
+
+      if (isNaN(ask) || ask <= 0) {
+        document.getElementById('calcBidPrice').textContent = '--';
+        document.getElementById('calcTickText').textContent = '升降單位: --';
+        document.getElementById('calcShares').textContent = '--';
+        document.getElementById('calcCostText').textContent = '預留 20 元手續費緩衝';
+        document.getElementById('calcTP10').textContent = '--';
+        document.getElementById('calcTP20').textContent = '--';
+        document.getElementById('calcSLPrice').textContent = '--';
+        document.getElementById('calcSLRule').textContent = '等待輸入漲幅';
+        return null;
+      }
+
+      const tick = getTickSize(ask);
+      const bid = Number((ask + tick).toFixed(2));
+      const shares = Math.max(0, Math.floor((cap - 20) / bid));
+      const estCost = Math.round(shares * bid);
+      const tp10 = Number((bid * 1.10).toFixed(2));
+      const tp20 = Number((bid * 1.20).toFixed(2));
+
+      let stopLoss = 0;
+      let slRule = '請輸入漲幅與低點';
+      if (!isNaN(redKPct)) {
+        if (redKPct < 5) {
+          stopLoss = !isNaN(pivotLow) ? pivotLow : 0;
+          slRule = '<5% 守上漲轉折低點';
+        } else {
+          stopLoss = !isNaN(redKLow) ? redKLow : 0;
+          slRule = '≥5% 守進場紅K低點';
+        }
+      }
+
+      document.getElementById('calcBidPrice').textContent = `${bid} 元`;
+      document.getElementById('calcTickText').textContent = `升降單位: ${tick} 元`;
+      document.getElementById('calcShares').textContent = `${shares} 股`;
+      document.getElementById('calcCostText').textContent = `預估股款 ${estCost.toLocaleString()} 元`;
+      document.getElementById('calcTP10').textContent = `${tp10} 元`;
+      document.getElementById('calcTP20').textContent = `${tp20} 元`;
+      document.getElementById('calcSLPrice').textContent = stopLoss > 0 ? `${stopLoss} 元` : '--';
+      document.getElementById('calcSLRule').textContent = slRule;
+
+      return { bid, shares, tp10, tp20, stopLoss };
+    }
+
+    ['entryCapital', 'entryAskPrice', 'entryVolume', 'entryRedKPct', 'entryRedKLow', 'entryPivotLow'].forEach(id => {
+      document.getElementById(id).addEventListener('input', calcEntry);
+    });
+
+    document.getElementById('resetEntryBtn').addEventListener('click', () => {
+      entrySourceWatchId = null;
+      entrySourceLockReason = '';
+      ['entryCode', 'entryName', 'entryAskPrice', 'entryVolume', 'entryRedKPct', 'entryRedKLow', 'entryPivotLow', 'entryBuyReason'].forEach(id => {
+        document.getElementById(id).value = '';
+      });
+      entryChkRedK.checked = false;
+      document.getElementById('entryRedKWarning').classList.remove('hidden');
+      document.getElementById('entryWatchSelect').value = '';
+      calcEntry();
+    });
+
+    document.getElementById('confirmEntryBtn').addEventListener('click', () => {
+      const code = document.getElementById('entryCode').value.trim();
+      const name = document.getElementById('entryName').value.trim() || code;
+      const res = calcEntry();
+      if (!code || !res || res.shares <= 0) {
+        showToast('請輸入股號與有效的委賣價');
+        return;
+      }
+      const slFinal = res.stopLoss > 0 ? res.stopLoss : Number((res.bid * 0.95).toFixed(2));
+      state.positions.unshift({
+        id: 'p-' + Date.now(),
+        code,
+        name,
+        entryDate: todayISO(),
+        buyPrice: res.bid,
+        shares: res.shares,
+        stopLoss: slFinal,
+        tp10: res.tp10,
+        tp20: res.tp20,
+        currentPrice: res.bid,
+        ma5: 0,
+        yestLow: 0,
+        sigHeadLow: false,
+        sigSurgeDump: false,
+        sigEngulfing: false,
+        lockReason: entrySourceLockReason,
+        buyReason: document.getElementById('entryBuyReason').value.trim()
+      });
+
+      if (entrySourceWatchId) {
+        state.watchlist = state.watchlist.filter(w => w.id !== entrySourceWatchId);
+        entrySourceWatchId = null;
+        entrySourceLockReason = '';
+      }
+
+      state.capital = parseFloat(document.getElementById('entryCapital').value) || 6000;
+      saveState();
+      renderWatchlist();
+      renderPositions();
+      switchTab('positions');
+      showToast(`已將 ${code} 轉入持股 Review！`);
+    });
+
+    // ==================== TAB 3: POSITIONS & HISTORY ====================
+    function renderPositions() {
+      const activeBox = document.getElementById('activePositionsView');
+      document.getElementById('activeCountBadge').textContent = state.positions.length;
+      document.getElementById('historyCountBadge').textContent = state.history.length;
+
+      let hasDanger = false;
+
+      if (state.positions.length === 0) {
+        activeBox.innerHTML = `<div class="bg-[#131c2e] border border-[#1e293b] rounded-2xl p-8 text-center text-xs text-slate-500">目前沒有持股中的標的</div>`;
+      } else {
+        activeBox.innerHTML = state.positions.map(p => {
+          const rule = evaluateMA5Rule(p);
+          if (rule.text.startsWith('🔴') || rule.text.startsWith('🟠')) hasDanger = true;
+
+          const holdDays = daysBetween(p.entryDate);
+          const cost = p.buyPrice * p.shares;
+          const pnl = Math.round((p.currentPrice - p.buyPrice) * p.shares);
+          const pnlPct = cost > 0 ? (((p.currentPrice - p.buyPrice) / p.buyPrice) * 100).toFixed(2) : '0.00';
+          const pnlCls = pnl > 0 ? 'text-rose-400' : pnl < 0 ? 'text-emerald-400' : 'text-slate-300';
+
+          return `
+            <div class="bg-[#131c2e] border rounded-2xl p-4 space-y-3 shadow-sm ${rule.cardCls}">
+              <!-- MA5 Rule Banner -->
+              <div class="px-3 py-2 rounded-xl ${rule.badgeCls}">
+                <div class="text-xs font-bold">${rule.text}</div>
+                <div class="text-[10px] opacity-90 mt-0.5">${rule.sub}</div>
+              </div>
+
+              <!-- Header -->
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="text-base font-bold text-white">${p.code} ${p.name}</div>
+                  <div class="text-[11px] text-slate-400 mt-0.5">買進 ${p.buyPrice} × ${p.shares}股・持有 ${holdDays} 天</div>
+                </div>
+                <div class="text-right">
+                  <div class="text-base font-bold ${pnlCls}">${pnl >= 0 ? '+' : ''}${pnl.toLocaleString()}</div>
+                  <div class="text-[11px] font-semibold ${pnlCls}">${pnl >= 0 ? '+' : ''}${pnlPct}%</div>
+                </div>
+              </div>
+
+              <!-- Target Levels -->
+              <div class="grid grid-cols-3 gap-1.5 text-center text-[11px]">
+                <div class="py-1.5 rounded-lg bg-rose-500/10 border border-rose-500/20 text-rose-300">停損 <strong>${p.stopLoss}</strong></div>
+                <div class="py-1.5 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-300">+10% <strong>${p.tp10}</strong></div>
+                <div class="py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-300">+20% <strong>${p.tp20}</strong></div>
+              </div>
+
+              <!-- Daily Review Inputs -->
+              <div class="grid grid-cols-3 gap-2 pt-1">
+                <div>
+                  <label class="block text-[10px] text-slate-400 mb-0.5">最新收盤價</label>
+                  <input type="number" step="0.01" id="p-cur-${p.id}" value="${p.currentPrice}" class="w-full px-2 py-1.5 rounded-lg bg-[#0b1120] border border-[#1e293b] text-xs font-bold text-white">
+                </div>
+                <div>
+                  <label class="block text-[10px] text-slate-400 mb-0.5">今日 MA5</label>
+                  <input type="number" step="0.01" id="p-ma5-${p.id}" value="${p.ma5 || ''}" placeholder="選填" class="w-full px-2 py-1.5 rounded-lg bg-[#0b1120] border border-[#1e293b] text-xs font-bold text-white">
+                </div>
+                <div>
+                  <label class="block text-[10px] text-slate-400 mb-0.5">昨日最低點</label>
+                  <input type="number" step="0.01" id="p-ylow-${p.id}" value="${p.yestLow || ''}" placeholder="選填" class="w-full px-2 py-1.5 rounded-lg bg-[#0b1120] border border-[#1e293b] text-xs font-bold text-white">
+                </div>
+              </div>
+
+              <!-- Signal Checkboxes -->
+              <div class="space-y-1.5 pt-1 text-[11px] text-slate-300">
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input type="checkbox" id="p-hl-${p.id}" ${p.sigHeadLow ? 'checked' : ''} class="w-3.5 h-3.5 accent-amber-500">
+                  <span>收盤未過前高出現頭頭低</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input type="checkbox" id="p-sd-${p.id}" ${p.sigSurgeDump ? 'checked' : ''} class="w-3.5 h-3.5 accent-amber-500">
+                  <span>急漲3天+/獲利≥20% + 爆量長黑或長上影線</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input type="checkbox" id="p-eng-${p.id}" ${p.sigEngulfing ? 'checked' : ''} class="w-3.5 h-3.5 accent-rose-500">
+                  <span>長黑吞噬</span>
+                </label>
+              </div>
+
+              <!-- Action Buttons -->
+              <div class="grid grid-cols-2 gap-2 pt-1">
+                <button onclick="updatePos('${p.id}')" class="py-2.5 rounded-xl bg-[#10b981]/20 border border-[#10b981]/40 text-emerald-300 text-xs font-bold hover:bg-[#10b981]/30 transition">更新狀態</button>
+                <button onclick="openCloseModal('${p.id}')" class="py-2.5 rounded-xl bg-slate-100 hover:bg-white text-slate-950 text-xs font-bold transition">賣出結案並寫覆盤</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('navAlertDot').classList.toggle('hidden', !hasDanger);
+      renderHistory();
+    }
+
+    window.updatePos = function(id) {
+      const p = state.positions.find(x => x.id === id);
+      if (!p) return;
+      p.currentPrice = parseFloat(document.getElementById(`p-cur-${id}`).value) || p.currentPrice;
+      p.ma5 = parseFloat(document.getElementById(`p-ma5-${id}`).value) || 0;
+      p.yestLow = parseFloat(document.getElementById(`p-ylow-${id}`).value) || 0;
+      p.sigHeadLow = document.getElementById(`p-hl-${id}`).checked;
+      p.sigSurgeDump = document.getElementById(`p-sd-${id}`).checked;
+      p.sigEngulfing = document.getElementById(`p-eng-${id}`).checked;
+      saveState();
+      renderPositions();
+      showToast('已更新並重新判定 MA5 紀律燈號');
+    };
+
+    // Close Position Modal
+    const closePosModal = document.getElementById('closePosModal');
+    window.openCloseModal = function(id) {
+      const p = state.positions.find(x => x.id === id);
+      if (!p) return;
+      document.getElementById('closePosId').value = id;
+      document.getElementById('closePosInfo').textContent = `${p.code} ${p.name}（買進 ${p.buyPrice} × ${p.shares}股）`;
+      document.getElementById('closeSellPrice').value = p.currentPrice;
+      document.getElementById('closeExitReason').value = '';
+      closePosModal.classList.remove('hidden');
+    };
+    document.getElementById('closePosCancelBtn').addEventListener('click', () => closePosModal.classList.add('hidden'));
+
+    document.getElementById('confirmClosePosBtn').addEventListener('click', () => {
+      const id = document.getElementById('closePosId').value;
+      const p = state.positions.find(x => x.id === id);
+      const sellPrice = parseFloat(document.getElementById('closeSellPrice').value);
+      if (!p || isNaN(sellPrice) || sellPrice <= 0) {
+        showToast('請輸入有效的出場價格');
+        return;
+      }
+      const pnl = Math.round((sellPrice - p.buyPrice) * p.shares);
+      const pnlPct = (((sellPrice - p.buyPrice) / p.buyPrice) * 100).toFixed(2);
+      const holdDays = daysBetween(p.entryDate);
+
+      state.positions = state.positions.filter(x => x.id !== id);
+      state.history.unshift({
+        id: 'h-' + Date.now(),
+        code: p.code,
+        name: p.name,
+        buyPrice: p.buyPrice,
+        sellPrice,
+        shares: p.shares,
+        pnl,
+        pnlPct,
+        holdDays,
+        exitDate: todayISO(),
+        lockReason: p.lockReason || '無紀錄',
+        buyReason: p.buyReason || '無紀錄',
+        exitReason: document.getElementById('closeExitReason').value.trim() || '依紀律出場'
+      });
+
+      saveState();
+      renderPositions();
+      closePosModal.classList.add('hidden');
+      showToast('已結案並寫入歷史覆盤！');
+    });
+
+    function renderHistory() {
+      const box = document.getElementById('historyReviewView');
+      if (state.history.length === 0) {
+        box.innerHTML = `<div class="bg-[#131c2e] border border-[#1e293b] rounded-2xl p-8 text-center text-xs text-slate-500">尚無已結案的歷史覆盤紀錄</div>`;
+        return;
+      }
+      box.innerHTML = state.history.map(h => {
+        const pnlCls = h.pnl >= 0 ? 'text-rose-400' : 'text-emerald-400';
+        return `
+          <div class="bg-[#131c2e] border border-[#1e293b] rounded-2xl p-4 space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="text-sm font-bold text-white">${h.code} ${h.name}</div>
+                <div class="text-[11px] text-slate-400">買 ${h.buyPrice} → 賣 ${h.sellPrice} × ${h.shares}股・持有 ${h.holdDays} 天・${h.exitDate}</div>
+              </div>
+              <div class="text-right">
+                <div class="text-sm font-bold ${pnlCls}">${h.pnl >= 0 ? '+' : ''}${h.pnl.toLocaleString()}</div>
+                <div class="text-[11px] font-semibold ${pnlCls}">${h.pnl >= 0 ? '+' : ''}${h.pnlPct}%</div>
+              </div>
+            </div>
+            <!-- Complete 3-Stage Review Journal -->
+            <div class="bg-[#0b1120] border border-[#1e293b] rounded-xl p-3 space-y-1.5 text-[11px] leading-relaxed">
+              <div><span class="text-emerald-400 font-bold">鎖股理由：</span><span class="text-slate-300 whitespace-pre-line">${h.lockReason}</span></div>
+              <div><span class="text-amber-400 font-bold">買進理由：</span><span class="text-slate-300 whitespace-pre-line">${h.buyReason}</span></div>
+              <div><span class="text-rose-400 font-bold">出場理由：</span><span class="text-slate-300 whitespace-pre-line">${h.exitReason}</span></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==================== SETTINGS / BACKUP ====================
+    const settingsModal = document.getElementById('settingsModal');
+    document.getElementById('openSettingsBtn').addEventListener('click', () => settingsModal.classList.remove('hidden'));
+    document.getElementById('closeSettingsBtn').addEventListener('click', () => settingsModal.classList.add('hidden'));
+
+    document.getElementById('exportJsonBtn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `daily_stock_picker_backup_${todayISO()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('已匯出 JSON 備份檔');
+    });
+
+    document.getElementById('importJsonInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (parsed && Array.isArray(parsed.watchlist) && Array.isArray(parsed.positions)) {
+            state = parsed;
+            saveState();
+            renderWatchlist();
+            renderPositions();
+            populateEntrySelect();
+            settingsModal.classList.add('hidden');
+            showToast('備份還原成功！');
+          } else {
+            showToast('JSON 格式不正確');
+          }
+        } catch {
+          showToast('讀取檔案失敗');
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById('restoreSampleBtn').addEventListener('click', () => {
+      state = JSON.parse(JSON.stringify(SAMPLE_STATE));
+      saveState();
+      renderWatchlist();
+      renderPositions();
+      populateEntrySelect();
+      settingsModal.classList.add('hidden');
+      showToast('已還原預設範例資料');
+    });
+
+    let clearArmed = false;
+    const clearAllDataBtn = document.getElementById('clearAllDataBtn');
+    clearAllDataBtn.addEventListener('click', () => {
+      if (!clearArmed) {
+        clearArmed = true;
+        clearAllDataBtn.textContent = '⚠️ 再按一次確認清空所有資料';
+        setTimeout(() => {
+          clearArmed = false;
+          clearAllDataBtn.textContent = '🗑️ 清除所有本機資料';
+        }, 3500);
+        return;
+      }
+      state = { capital: 6000, watchlist: [], positions: [], history: [] };
+      saveState();
+      renderWatchlist();
+      renderPositions();
+      populateEntrySelect();
+      clearArmed = false;
+      clearAllDataBtn.textContent = '🗑️ 清除所有本機資料';
+      settingsModal.classList.add('hidden');
+      showToast('已清除所有資料');
+    });
+
+    // Initial Render
+    document.getElementById('entryCapital').value = state.capital || 6000;
+    renderWatchlist();
+    renderPositions();
+    populateEntrySelect();
+  </script>
+</body>
+</html>
