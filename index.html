@@ -6,388 +6,257 @@
   <title>每日選股小工具</title>
   <style>
     :root {
-      --bg: #0b1120;
-      --surface: #131c31;
-      --surface-2: #1c2842;
-      --border: #263554;
+      --bg: #080d18;
+      --card: #111827;
+      --card-inner: #0b1220;
+      --border: #1f2d45;
       --text: #f1f5f9;
-      --text-muted: #94a3b8;
-      --primary: #10b981;
-      --primary-dark: #059669;
-      --danger: #ef4444;
-      --danger-bg: rgba(239, 68, 68, 0.14);
-      --warning: #f59e0b;
-      --warning-bg: rgba(245, 158, 11, 0.14);
-      --info: #38bdf8;
-      --info-bg: rgba(56, 189, 248, 0.14);
-      --radius: 14px;
+      --muted: #94a3b8;
+      --green: #10b981;
+      --green-dark: #064e3b;
+      --green-text: #34d399;
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.14);
+      --amber-border: rgba(245, 158, 11, 0.45);
+      --red: #ef4444;
+      --red-bg: rgba(239, 68, 68, 0.15);
+      --red-border: rgba(239, 68, 68, 0.45);
+      --blue: #38bdf8;
+      --blue-bg: rgba(56, 189, 248, 0.14);
+      --blue-border: rgba(56, 189, 248, 0.4);
+      --radius: 16px;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", "PingFang TC", sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.5;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", "PingFang TC", sans-serif;
+      line-height: 1.45;
       padding-bottom: 48px;
     }
-    /* Header & Sticky Top Tabs */
-    .top-sticky {
+    .sticky-top {
       position: sticky;
       top: 0;
       z-index: 50;
-      background: rgba(11, 17, 32, 0.96);
-      backdrop-filter: blur(10px);
+      background: rgba(8, 13, 24, 0.96);
+      backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
+    }
+    .wrap {
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 0 14px;
     }
     .app-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 12px 16px 8px;
-      max-width: 680px;
-      margin: 0 auto;
+      padding: 12px 0 10px;
     }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
+    .brand { display: flex; align-items: center; gap: 11px; }
     .brand-icon {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, #10b981, #047857);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 800;
-      font-size: 16px;
-      color: #fff;
-      box-shadow: 0 2px 8px rgba(16, 185, 129, 0.35);
+      width: 40px; height: 40px; border-radius: 12px;
+      background: linear-gradient(135deg, #10b981, #059669);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 19px; font-weight: 800; color: #052e16;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
     }
-    .brand-title { font-size: 16px; font-weight: 700; margin: 0; }
-    .brand-sub { font-size: 11px; color: var(--text-muted); margin: 0; }
-    .icon-btn {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--text);
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 18px;
-      cursor: pointer;
+    .brand h1 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: 0.3px; }
+    .brand p { margin: 2px 0 0; font-size: 11.5px; color: var(--muted); }
+    .gear-btn {
+      width: 40px; height: 40px; border-radius: 12px;
+      background: var(--card); border: 1px solid var(--border);
+      color: var(--text); font-size: 19px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
     }
-    .tabs {
+    .nav-bar {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 6px;
-      padding: 6px 12px 10px;
-      max-width: 680px;
-      margin: 0 auto;
+      padding-bottom: 10px;
     }
-    .tab-btn {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-      padding: 8px 6px;
-      border-radius: 10px;
+    .nav-btn {
+      border: 1px solid transparent;
+      background: var(--card);
+      color: var(--muted);
+      padding: 9px 6px;
+      border-radius: 11px;
       font-size: 13px;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
+      display: flex; align-items: center; justify-content: center; gap: 5px;
       transition: all 0.15s;
     }
-    .tab-btn.active {
-      background: rgba(16, 185, 129, 0.16);
-      border-color: var(--primary);
-      color: #34d399;
+    .nav-btn.active {
+      background: var(--green);
+      color: #052e16;
+      box-shadow: 0 2px 10px rgba(16, 185, 129, 0.35);
     }
-    /* Main Container */
-    .container {
-      max-width: 680px;
-      margin: 0 auto;
-      padding: 14px 16px;
+    main { padding: 14px 0; }
+    .sec-head {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; margin-bottom: 12px;
     }
-    .section-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+    .sec-title { margin: 0; font-size: 17px; font-weight: 700; }
+    .sec-sub { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px;
       margin-bottom: 12px;
-      gap: 10px;
     }
-    .section-title { font-size: 17px; font-weight: 700; margin: 0; }
-    .section-desc { font-size: 12px; color: var(--text-muted); margin: 2px 0 0; }
-    /* Buttons */
     .btn {
-      border: none;
-      border-radius: 10px;
-      padding: 9px 14px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
+      border: none; border-radius: 11px; padding: 10px 14px;
+      font-size: 13.5px; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
       transition: opacity 0.15s;
     }
     .btn:active { opacity: 0.8; }
-    .btn-primary { background: var(--primary); color: #042f2e; }
-    .btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
-    .btn-danger { background: var(--danger-bg); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.3); }
-    .btn-warning { background: var(--warning-bg); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.3); }
-    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
-    .btn-block { width: 100%; padding: 11px; font-size: 14px; }
-    /* Cards */
-    .card {
-      background: var(--surface);
+    .btn-primary { background: var(--green); color: #052e16; }
+    .btn-dark { background: #1a2438; color: var(--text); border: 1px solid var(--border); }
+    .btn-red { background: rgba(239, 68, 68, 0.14); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.32); }
+    .btn-white { background: #f8fafc; color: #0f172a; }
+    .btn-sm { padding: 7px 10px; font-size: 12.5px; border-radius: 9px; }
+    .btn-block { width: 100%; padding: 13px; font-size: 15px; border-radius: 13px; }
+    .hidden { display: none !important; }
+    /* Tags & Badges */
+    .badge {
+      display: inline-flex; align-items: center;
+      font-size: 11.5px; font-weight: 700;
+      padding: 3px 8px; border-radius: 7px;
+    }
+    .b-red { background: rgba(239, 68, 68, 0.18); color: #fca5a5; }
+    .b-green { background: rgba(16, 185, 129, 0.18); color: #34d399; }
+    .b-amber { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
+    .b-blue { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; }
+    .b-gray { background: #1e293b; color: #cbd5e1; }
+    .tag-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+    /* Watchlist Card */
+    .w-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .w-title { font-size: 18px; font-weight: 800; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .w-meta { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
+    .w-meta strong { color: var(--text); }
+    .w-meta .vol { color: #34d399; font-weight: 700; }
+    .day-box {
+      display: inline-flex; align-items: center;
+      background: #1a2438; border: 1px solid var(--border);
+      border-radius: 10px; overflow: hidden; flex-shrink: 0;
+    }
+    .day-box button {
+      background: transparent; border: none; color: var(--text);
+      padding: 6px 10px; font-size: 14px; font-weight: 700; cursor: pointer;
+    }
+    .day-box span { font-size: 12px; color: var(--muted); padding: 0 2px; }
+    .status-banner {
+      padding: 10px 12px; border-radius: 11px;
+      font-size: 13.5px; font-weight: 700;
+      margin: 10px 0; border: 1px solid transparent;
+    }
+    .st-green { background: rgba(16, 185, 129, 0.12); border-color: rgba(16, 185, 129, 0.45); color: #34d399; }
+    .st-amber { background: var(--amber-bg); border-color: var(--amber-border); color: #fcd34d; }
+    .st-red { background: var(--red-bg); border-color: var(--red-border); color: #fca5a5; }
+    .st-blue { background: var(--blue-bg); border-color: var(--blue-border); color: #7dd3fc; }
+    .log-box {
+      background: var(--card-inner);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px;
+      border-radius: 12px;
+      padding: 10px 12px;
       margin-bottom: 12px;
     }
-    .card-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-    .stock-title {
-      font-size: 17px;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-    .badge {
-      font-size: 11px;
-      padding: 2px 7px;
-      border-radius: 6px;
-      font-weight: 600;
-    }
-    .badge-green { background: rgba(16, 185, 129, 0.18); color: #34d399; }
-    .badge-red { background: var(--danger-bg); color: #fca5a5; }
-    .badge-amber { background: var(--warning-bg); color: #fcd34d; }
-    .badge-blue { background: var(--info-bg); color: #7dd3fc; }
-    .badge-slate { background: var(--surface-2); color: var(--text-muted); }
-    .meta-line {
-      font-size: 12px;
-      color: var(--text-muted);
-      margin-bottom: 8px;
-    }
-    .meta-line strong { color: var(--text); }
-    .meta-line .vol { color: #34d399; font-weight: 600; }
-    .day-counter {
-      display: inline-flex;
-      align-items: center;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      overflow: hidden;
-    }
-    .day-counter button {
-      background: transparent;
-      border: none;
-      color: var(--text);
-      padding: 4px 8px;
-      font-size: 14px;
-      cursor: pointer;
-    }
-    .day-counter span { font-size: 12px; padding: 0 4px; color: var(--text-muted); }
-    .cert-box {
-      padding: 8px 10px;
-      border-radius: 10px;
-      font-size: 13px;
-      font-weight: 700;
-      margin-bottom: 8px;
-      border: 1px solid transparent;
-    }
-    .cert-green { background: rgba(16, 185, 129, 0.12); border-color: rgba(16, 185, 129, 0.35); color: #34d399; }
-    .cert-amber { background: var(--warning-bg); border-color: rgba(245, 158, 11, 0.35); color: #fcd34d; }
-    .cert-red { background: var(--danger-bg); border-color: rgba(239, 68, 68, 0.35); color: #fca5a5; }
-    .cert-blue { background: var(--info-bg); border-color: rgba(56, 189, 248, 0.35); color: #7dd3fc; }
-    .reason-box {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 10px;
-      font-size: 12.5px;
-      margin-bottom: 10px;
-      white-space: pre-wrap;
-      word-break: break-word;
-    }
-    .reason-label { font-size: 11px; color: var(--text-muted); margin-bottom: 3px; font-weight: 600; }
-    .tag-row { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
-    .card-actions {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-    }
+    .log-label { font-size: 11.5px; color: var(--muted); font-weight: 600; margin-bottom: 5px; }
+    .log-text { font-size: 13px; white-space: pre-wrap; word-break: break-word; color: #e2e8f0; }
+    .w-actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
     /* Forms */
-    .form-group { margin-bottom: 12px; }
-    .form-label {
-      display: block;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-muted);
-      margin-bottom: 5px;
-    }
-    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .form-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .f-group { margin-bottom: 11px; }
+    .f-label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
     input[type="text"], input[type="number"], textarea, select {
-      width: 100%;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 9px 10px;
-      border-radius: 9px;
-      font-size: 14px;
-      font-family: inherit;
+      width: 100%; background: var(--card-inner);
+      border: 1px solid var(--border); color: var(--text);
+      padding: 10px 11px; border-radius: 10px;
+      font-size: 14px; font-family: inherit;
     }
-    input:focus, textarea:focus, select:focus {
-      outline: none;
-      border-color: var(--primary);
-    }
+    input:focus, textarea:focus, select:focus { outline: none; border-color: var(--green); }
     textarea { min-height: 76px; resize: vertical; }
-    .chip-group { display: flex; flex-wrap: wrap; gap: 6px; }
+    .check-card {
+      display: flex; align-items: flex-start; gap: 10px;
+      background: var(--card-inner); border: 1px solid var(--border);
+      border-radius: 11px; padding: 11px 12px; cursor: pointer;
+    }
+    .check-card input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--green); flex-shrink: 0; }
+    .check-card .c-title { font-size: 14px; font-weight: 700; }
+    .check-card .c-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .plain-check {
+      display: flex; align-items: center; gap: 9px;
+      padding: 6px 2px; font-size: 13.5px; cursor: pointer;
+    }
+    .plain-check input { width: 17px; height: 17px; accent-color: var(--green); flex-shrink: 0; }
+    /* Entry Calc Boxes */
+    .calc-box {
+      background: var(--card-inner); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px;
+    }
+    .calc-label { font-size: 11.5px; color: var(--muted); }
+    .calc-val { font-size: 20px; font-weight: 800; margin: 4px 0 2px; }
+    .calc-sub { font-size: 11px; color: var(--muted); }
+    .target-pill {
+      border-radius: 11px; padding: 10px; border: 1px solid var(--border);
+    }
+    .tp-red { background: rgba(127, 29, 29, 0.28); border-color: rgba(239, 68, 68, 0.35); color: #fca5a5; }
+    .tp-amber { background: rgba(120, 53, 15, 0.28); border-color: rgba(245, 158, 11, 0.38); color: #fcd34d; }
+    .tp-green { background: rgba(6, 78, 59, 0.35); border-color: rgba(16, 185, 129, 0.38); color: #6ee7b7; }
+    .tp-title { font-size: 11px; font-weight: 700; opacity: 0.9; }
+    .tp-val { font-size: 16px; font-weight: 800; margin: 3px 0 1px; }
+    .tp-sub { font-size: 10.5px; opacity: 0.8; }
+    /* Sub Tabs */
+    .sub-tabs {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+      background: var(--card); border: 1px solid var(--border);
+      padding: 5px; border-radius: 12px; margin-bottom: 12px;
+    }
+    .sub-btn {
+      border: none; background: transparent; color: var(--muted);
+      padding: 8px; border-radius: 9px; font-size: 13.5px; font-weight: 700; cursor: pointer;
+    }
+    .sub-btn.active { background: #1e293b; color: var(--text); }
+    /* Chips */
+    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
     .chip {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-      padding: 6px 10px;
-      border-radius: 8px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
+      background: var(--card-inner); border: 1px solid var(--border);
+      color: var(--muted); padding: 7px 11px; border-radius: 9px;
+      font-size: 12.5px; font-weight: 700; cursor: pointer;
     }
-    .chip.selected {
-      background: rgba(16, 185, 129, 0.18);
-      border-color: var(--primary);
-      color: #34d399;
-    }
-    .chip.selected-warn {
-      background: var(--warning-bg);
-      border-color: var(--warning);
-      color: #fcd34d;
-    }
-    .chip.selected-danger {
-      background: var(--danger-bg);
-      border-color: var(--danger);
-      color: #fca5a5;
-    }
-    .check-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 7px 10px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 13px;
-      margin-bottom: 6px;
-      cursor: pointer;
-    }
-    .check-row input { width: auto; accent-color: var(--primary); }
-    /* Result Grid */
-    .result-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin: 12px 0;
-    }
-    .metric-box {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px;
-    }
-    .metric-label { font-size: 11px; color: var(--text-muted); }
-    .metric-value { font-size: 17px; font-weight: 700; margin-top: 2px; }
-    .metric-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+    .chip.on { background: rgba(16, 185, 129, 0.18); border-color: var(--green); color: #34d399; }
+    .chip.on-amber { background: var(--amber-bg); border-color: var(--amber); color: #fcd34d; }
     /* Modal */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.72);
-      z-index: 100;
-      display: none;
-      align-items: flex-end;
-      justify-content: center;
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72);
+      z-index: 100; display: none; align-items: flex-end; justify-content: center;
     }
-    .modal-backdrop.open { display: flex; }
-    .modal-sheet {
-      background: var(--surface);
-      border-top: 1px solid var(--border);
-      border-radius: 18px 18px 0 0;
-      width: 100%;
-      max-width: 680px;
-      max-height: 90vh;
-      overflow-y: auto;
-      padding: 16px 16px 28px;
+    .modal-bg.open { display: flex; }
+    .modal {
+      background: var(--card); border-top: 1px solid var(--border);
+      border-radius: 20px 20px 0 0; width: 100%; max-width: 560px;
+      max-height: 90vh; overflow-y: auto; padding: 16px 16px 28px;
     }
     .modal-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center;
+      padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1px solid var(--border);
     }
-    .modal-title { font-size: 16px; font-weight: 700; margin: 0; }
-    .hidden { display: none !important; }
-    .toast {
-      position: fixed;
-      top: 14px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #10b981;
-      color: #042f2e;
-      padding: 8px 16px;
-      border-radius: 20px;
-      font-size: 13px;
-      font-weight: 700;
-      z-index: 200;
-      box-shadow: 0 4px 16px rgba(0,0,0,0.4);
-      display: none;
-    }
-    .sub-tabs {
-      display: flex;
-      gap: 6px;
-      margin-bottom: 12px;
-    }
-    .sub-tab {
-      flex: 1;
-      padding: 7px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text-muted);
-      font-size: 12.5px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .sub-tab.active {
-      background: var(--surface-2);
-      color: var(--text);
-      border-color: var(--primary);
-    }
-    .empty-state {
-      text-align: center;
-      padding: 32px 16px;
-      color: var(--text-muted);
-      font-size: 13px;
-      background: var(--surface);
-      border: 1px dashed var(--border);
+    .modal-head h3 { margin: 0; font-size: 16px; }
+    .empty {
+      text-align: center; padding: 32px 16px; color: var(--muted);
+      font-size: 13px; background: var(--card); border: 1px dashed var(--border);
       border-radius: var(--radius);
+    }
+    .toast {
+      position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
+      background: var(--green); color: #052e16; padding: 8px 18px;
+      border-radius: 20px; font-size: 13px; font-weight: 800;
+      z-index: 200; display: none; box-shadow: 0 6px 20px rgba(0,0,0,0.45);
     }
   </style>
 </head>
@@ -395,172 +264,198 @@
 
 <div id="toast" class="toast"></div>
 
-<div class="top-sticky">
-  <header class="app-header">
-    <div class="brand">
-      <div class="brand-icon">選</div>
-      <div>
-        <h1 class="brand-title">每日選股小工具</h1>
-        <p class="brand-sub">極簡數字・三段覆盤・嚴守紀律</p>
+<div class="sticky-top">
+  <div class="wrap">
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-icon">選</div>
+        <div>
+          <h1>每日選股小工具</h1>
+          <p>極簡數字・三段覆盤・嚴守紀律</p>
+        </div>
       </div>
-    </div>
-    <button class="icon-btn" onclick="openSettingsModal()" title="設定與備份">⚙️</button>
-  </header>
-  <nav class="tabs">
-    <button class="tab-btn active" data-tab="watchlist" onclick="switchTab('watchlist')">👁️ 鎖股觀察</button>
-    <button class="tab-btn" data-tab="entry" onclick="switchTab('entry')">🧮 進場計算</button>
-    <button class="tab-btn" data-tab="review" onclick="switchTab('review')">📊 持股 Review</button>
-  </nav>
+      <button class="gear-btn" onclick="openModal('settings-modal')" title="設定與備份">⚙️</button>
+    </header>
+    <nav class="nav-bar">
+      <button class="nav-btn active" data-tab="watchlist" onclick="switchTab('watchlist')">👁️ 鎖股觀察</button>
+      <button class="nav-btn" data-tab="entry" onclick="switchTab('entry')">🧮 進場計算</button>
+      <button class="nav-btn" data-tab="review" onclick="switchTab('review')">📊 持股 Review</button>
+    </nav>
+  </div>
 </div>
 
-<main class="container">
+<main class="wrap">
   <!-- TAB 1: WATCHLIST -->
   <section id="tab-watchlist">
-    <div class="section-head">
+    <div class="sec-head">
       <div>
-        <h2 class="section-title">鎖股觀察名單</h2>
-        <p class="section-desc">依均線位階、紅K強度、影線與量比自動提醒</p>
+        <h2 class="sec-title">鎖股觀察名單</h2>
+        <p class="sec-sub">紅K強度 × 影線 × 量比，覆蓋最新數據保留日記</p>
       </div>
       <button class="btn btn-primary" onclick="openWatchModal()">＋ 新增鎖股</button>
     </div>
-    <div id="watchlist-container"></div>
+    <div id="watchlist-box"></div>
   </section>
 
   <!-- TAB 2: ENTRY CALCULATOR -->
   <section id="tab-entry" class="hidden">
-    <div class="section-head">
-      <div>
-        <h2 class="section-title">進場計算與停損風控</h2>
-        <p class="section-desc">五檔委賣價＋1檔委託，嚴守紅K/轉折停損線</p>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <span style="font-size:14px;font-weight:700;">📥 從鎖股觀察帶入</span>
+        <button type="button" class="btn btn-dark btn-sm" onclick="clearEntryForm()">清空重填</button>
+      </div>
+      <select id="entry-picker" onchange="onPickWatchlist(this.value)">
+        <option value="">-- 選擇鎖股名單自動填入 --</option>
+      </select>
+    </div>
+
+    <div class="card">
+      <label class="check-card" style="margin-bottom:10px;">
+        <input type="checkbox" id="entry-redk-ok" onchange="updateRedKStatus()" />
+        <div>
+          <div class="c-title">今日收盤前確定收紅 K</div>
+          <div class="c-sub">嚴格紀律：收紅 K 確認買盤力道才進場</div>
+        </div>
+      </label>
+      <div id="entry-redk-banner" class="status-banner st-amber" style="margin:0;">
+        🟡 忍住，先別進場！確認收紅 K 後再出手。
       </div>
     </div>
+
     <div class="card">
-      <div class="form-row">
-        <div class="form-group">
-          <label class="form-label">股號</label>
-          <input type="text" id="entry-code" placeholder="例：2609" />
+      <div style="font-size:14px;font-weight:700;margin-bottom:12px;">🧮 零股資金與紀律價位試算</div>
+      <div class="grid-2 f-group">
+        <div>
+          <label class="f-label">股號 *</label>
+          <input type="text" id="entry-code" placeholder="如 2609" />
         </div>
-        <div class="form-group">
-          <label class="form-label">股名</label>
-          <input type="text" id="entry-name" placeholder="例：陽明" />
+        <div>
+          <label class="f-label">股名</label>
+          <input type="text" id="entry-name" placeholder="如 陽明" />
         </div>
       </div>
-      <div class="form-row">
-        <div class="form-group">
-          <label class="form-label">可用本金（元）</label>
+      <div class="grid-3 f-group">
+        <div>
+          <label class="f-label">本金預算</label>
           <input type="number" id="entry-budget" value="6000" step="100" oninput="calcEntry()" />
         </div>
-        <div class="form-group">
-          <label class="form-label">委賣價（五檔賣一）</label>
-          <input type="number" id="entry-ask" step="0.01" placeholder="例：46.8" oninput="calcEntry()" />
+        <div>
+          <label class="f-label">委賣價 *</label>
+          <input type="number" id="entry-ask" step="0.01" placeholder="如 46.8" oninput="calcEntry()" />
+        </div>
+        <div>
+          <label class="f-label">盤中總量(張)</label>
+          <input type="number" id="entry-vol" placeholder="如 1500" />
         </div>
       </div>
-      <div class="form-row-3">
-        <div class="form-group">
-          <label class="form-label">紅K漲幅 (%)</label>
-          <input type="number" id="entry-gain" step="0.1" placeholder="例：4.5" oninput="calcEntry()" />
-        </div>
-        <div class="form-group">
-          <label class="form-label">紅K最低點</label>
-          <input type="number" id="entry-klow" step="0.01" placeholder="例：44.8" oninput="calcEntry()" />
-        </div>
-        <div class="form-group">
-          <label class="form-label">轉折/右腳低點</label>
-          <input type="number" id="entry-plow" step="0.01" placeholder="例：43.5" oninput="calcEntry()" />
-        </div>
+      <div style="font-size:11.5px;color:var(--muted);margin:6px 0 10px;">
+        停損規則：&lt;5% 守上漲轉折最低點；≥5% 守進場紅K最低點
       </div>
-      <div class="form-group">
-        <label class="form-label">🔒 鎖股理由（自動帶入）</label>
-        <textarea id="entry-lock-reason" placeholder="從鎖股名單轉入時自動帶入..."></textarea>
-      </div>
-
-      <div class="result-grid">
-        <div class="metric-box">
-          <div class="metric-label">建議委託價（委賣+1檔）</div>
-          <div class="metric-value" id="res-order-price" style="color:#34d399;">--</div>
-          <div class="metric-sub" id="res-tick">升降單位：--</div>
+      <div class="grid-3 f-group">
+        <div>
+          <label class="f-label">紅K漲幅 (%)</label>
+          <input type="number" id="entry-gain" step="0.1" placeholder="如 4.2" oninput="calcEntry()" />
         </div>
-        <div class="metric-box">
-          <div class="metric-label">預估可買零股</div>
-          <div class="metric-value" id="res-shares">-- 股</div>
-          <div class="metric-sub" id="res-cost">預估金額：--</div>
+        <div>
+          <label class="f-label">進場紅K最低</label>
+          <input type="number" id="entry-klow" step="0.01" placeholder="如 45.0" oninput="calcEntry()" />
         </div>
-        <div class="metric-box">
-          <div class="metric-label">停損防守價</div>
-          <div class="metric-value" id="res-stop" style="color:#fca5a5;">--</div>
-          <div class="metric-sub" id="res-stop-rule">規則：--</div>
-        </div>
-        <div class="metric-box">
-          <div class="metric-label">預估停損金額 / %</div>
-          <div class="metric-value" id="res-risk" style="color:#fcd34d;">--</div>
-          <div class="metric-sub" id="res-targets">+10%：--｜+20%：--</div>
+        <div>
+          <label class="f-label">上漲轉折最低</label>
+          <input type="number" id="entry-plow" step="0.01" placeholder="如 43.8" oninput="calcEntry()" />
         </div>
       </div>
 
-      <div class="form-group">
-        <label class="form-label">📝 買進理由（出手關鍵依據）</label>
-        <textarea id="entry-buy-reason" placeholder="例：量比1.8倍帶量紅K、站穩5/10/20MA，W底頸線..."></textarea>
+      <div class="grid-2" style="margin:12px 0;">
+        <div class="calc-box">
+          <div class="calc-label">建議委託價 (+1 檔)</div>
+          <div class="calc-val" id="res-order" style="color:#34d399;">--</div>
+          <div class="calc-sub" id="res-tick">升降單位：--</div>
+        </div>
+        <div class="calc-box">
+          <div class="calc-label">可買零股股數 / 花費</div>
+          <div class="calc-val" id="res-shares">--</div>
+          <div class="calc-sub" id="res-fee-note">預留 20 元手續費緩衝</div>
+        </div>
       </div>
-      <button class="btn btn-primary btn-block" onclick="confirmEntry()">✅ 確認進場，轉入「持股 Review」</button>
+
+      <div class="grid-3" style="margin-bottom:14px;">
+        <div class="target-pill tp-red">
+          <div class="tp-title">停損防守價</div>
+          <div class="tp-val" id="res-stop">--</div>
+          <div class="tp-sub" id="res-stop-sub">等待輸入漲幅</div>
+        </div>
+        <div class="target-pill tp-amber">
+          <div class="tp-title">+10% 啟動 MA5</div>
+          <div class="tp-val" id="res-t10">--</div>
+          <div class="tp-sub">破MA5停利基準</div>
+        </div>
+        <div class="target-pill tp-green">
+          <div class="tp-title">+20% 高檔警戒</div>
+          <div class="tp-val" id="res-t20">--</div>
+          <div class="tp-sub">留意爆量長黑</div>
+        </div>
+      </div>
+
+      <input type="hidden" id="entry-lock-reason" />
+      <div class="f-group">
+        <label class="f-label">📝 買進理由（帶入鎖股理由，供日後覆盤）</label>
+        <textarea id="entry-buy-reason" placeholder="記錄進場當下的確認理由..."></textarea>
+      </div>
+      <button class="btn btn-primary btn-block" onclick="confirmEntry()">確認進場並轉入持股 Review</button>
     </div>
   </section>
 
-  <!-- TAB 3: REVIEW & HISTORY -->
+  <!-- TAB 3: REVIEW -->
   <section id="tab-review" class="hidden">
-    <div class="section-head">
-      <div>
-        <h2 class="section-title">持股 Review 與歷史覆盤</h2>
-        <p class="section-desc">MA5 短線做多紀律＋三段式完整交易日記</p>
-      </div>
-    </div>
     <div class="sub-tabs">
-      <button class="sub-tab active" id="subtab-holding" onclick="switchReviewSub('holding')">目前持股 (<span id="count-holding">0</span>)</button>
-      <button class="sub-tab" id="subtab-history" onclick="switchReviewSub('history')">歷史覆盤 (<span id="count-history">0</span>)</button>
+      <button class="sub-btn active" id="sub-holding" onclick="switchReviewSub('holding')">持股中 (<span id="cnt-holding">0</span>)</button>
+      <button class="sub-btn" id="sub-history" onclick="switchReviewSub('history')">歷史覆盤 (<span id="cnt-history">0</span>)</button>
     </div>
-    <div id="review-holding-container"></div>
-    <div id="review-history-container" class="hidden"></div>
+    <div id="holding-box"></div>
+    <div id="history-box" class="hidden"></div>
   </section>
 </main>
 
 <!-- WATCHLIST MODAL -->
-<div class="modal-backdrop" id="watch-modal">
-  <div class="modal-sheet">
+<div class="modal-bg" id="watch-modal">
+  <div class="modal">
     <div class="modal-head">
-      <h3 class="modal-title" id="watch-modal-title">新增鎖股觀察</h3>
-      <button class="btn btn-secondary btn-sm" onclick="closeModal('watch-modal')">關閉</button>
+      <h3 id="w-modal-title">新增鎖股觀察</h3>
+      <button class="btn btn-dark btn-sm" onclick="closeModal('watch-modal')">關閉</button>
     </div>
     <input type="hidden" id="w-id" />
-    <div class="form-row">
-      <div class="form-group">
-        <label class="form-label">股號 *</label>
-        <input type="text" id="w-code" placeholder="例：2208" />
+    <div class="grid-2 f-group">
+      <div>
+        <label class="f-label">股號 *</label>
+        <input type="text" id="w-code" placeholder="例：2609" />
       </div>
-      <div class="form-group">
-        <label class="form-label">股名 *</label>
-        <input type="text" id="w-name" placeholder="例：台船" />
-      </div>
-    </div>
-    <div class="form-row-3">
-      <div class="form-group">
-        <label class="form-label">收盤價</label>
-        <input type="number" id="w-price" step="0.01" placeholder="16.75" />
-      </div>
-      <div class="form-group">
-        <label class="form-label">成交量(張)</label>
-        <input type="number" id="w-vol" placeholder="1200" />
-      </div>
-      <div class="form-group">
-        <label class="form-label">量比(昨倍數)</label>
-        <input type="number" id="w-vol-ratio" step="0.1" placeholder="例：1.8" />
+      <div>
+        <label class="f-label">股名 *</label>
+        <input type="text" id="w-name" placeholder="例：陽明" />
       </div>
     </div>
-    <div class="form-row">
-      <div class="form-group">
-        <label class="form-label">追蹤天數</label>
+    <div class="grid-3 f-group">
+      <div>
+        <label class="f-label">收盤價</label>
+        <input type="number" id="w-price" step="0.01" placeholder="46.8" />
+      </div>
+      <div>
+        <label class="f-label">成交量(張)</label>
+        <input type="number" id="w-vol" placeholder="1850" />
+      </div>
+      <div>
+        <label class="f-label">量比(昨倍數)</label>
+        <input type="number" id="w-vol-ratio" step="0.1" placeholder="2.1" />
+      </div>
+    </div>
+    <div class="grid-2 f-group">
+      <div>
+        <label class="f-label">追蹤天數</label>
         <input type="number" id="w-days" value="1" min="0" />
       </div>
-      <div class="form-group">
-        <label class="form-label">量能狀態（選填快捷）</label>
+      <div>
+        <label class="f-label">量能狀態（快捷）</label>
         <select id="w-vol-tag">
           <option value="">依量比自動判斷</option>
           <option value="爆大量 (≥2倍)">爆大量 (≥2倍)</option>
@@ -570,160 +465,159 @@
         </select>
       </div>
     </div>
-
-    <div class="form-group">
-      <label class="form-label">紅 K 實體強度（單選）</label>
-      <div class="chip-group" id="w-kline-group">
-        <button type="button" class="chip" data-val="大紅K" onclick="selectSingleChip('w-kline-group', this)">大紅K</button>
-        <button type="button" class="chip" data-val="中紅K" onclick="selectSingleChip('w-kline-group', this)">中紅K</button>
-        <button type="button" class="chip" data-val="小紅K" onclick="selectSingleChip('w-kline-group', this)">小紅K</button>
-        <button type="button" class="chip" data-val="十字/變盤" onclick="selectSingleChip('w-kline-group', this)">十字/變盤</button>
+    <div class="f-group">
+      <label class="f-label">紅 K 強度（單選）</label>
+      <div class="chip-row" id="w-kline-chips">
+        <button type="button" class="chip" data-val="大紅K" onclick="pickOne('w-kline-chips', this)">大紅K</button>
+        <button type="button" class="chip" data-val="中紅K" onclick="pickOne('w-kline-chips', this)">中紅K</button>
+        <button type="button" class="chip" data-val="小紅K" onclick="pickOne('w-kline-chips', this)">小紅K</button>
+        <button type="button" class="chip" data-val="十字/變盤" onclick="pickOne('w-kline-chips', this)">十字/變盤</button>
       </div>
     </div>
-
-    <div class="form-group">
-      <label class="form-label">影線狀況（可複選）</label>
-      <div class="chip-group" id="w-shadow-group">
-        <button type="button" class="chip" data-val="長上影線" onclick="toggleMultiChip(this, 'selected-warn')">長上影線</button>
-        <button type="button" class="chip" data-val="長下影線" onclick="toggleMultiChip(this, 'selected')">長下影線</button>
-        <button type="button" class="chip" data-val="幾乎無影線" onclick="toggleMultiChip(this, 'selected')">幾乎無影線</button>
+    <div class="f-group">
+      <label class="f-label">影線狀況（可複選）</label>
+      <div class="chip-row" id="w-shadow-chips">
+        <button type="button" class="chip" data-val="長上影線" onclick="this.classList.toggle('on-amber')">長上影線</button>
+        <button type="button" class="chip" data-val="長下影線" onclick="this.classList.toggle('on')">長下影線</button>
+        <button type="button" class="chip" data-val="幾乎無影線" onclick="this.classList.toggle('on')">幾乎無影線</button>
       </div>
     </div>
-
-    <div class="form-group">
-      <label class="form-label">均線與位階確認</label>
-      <label class="check-row"><input type="checkbox" id="w-ma-aligned" /> <span>均線四線多排（或剛突破糾結）</span></label>
-      <label class="check-row"><input type="checkbox" id="w-above-ma20" /> <span>收盤價站穩月線（20MA）之上</span></label>
-      <label class="check-row"><input type="checkbox" id="w-season-press" /> <span>上方有下彎季線壓力（留意反壓）</span></label>
+    <div class="f-group">
+      <label class="f-label">朱家泓均線與量能條件</label>
+      <label class="plain-check"><input type="checkbox" id="w-above-ma20" /> <span>股價高於月線（20MA）</span></label>
+      <label class="plain-check"><input type="checkbox" id="w-ma-aligned" /> <span>均線三線多排（5MA &gt; 10MA &gt; 20MA）</span></label>
+      <label class="plain-check"><input type="checkbox" id="w-season-press" /> <span>上方有 60MA 季線反壓（降級提醒）</span></label>
     </div>
-
-    <div class="form-group">
+    <div class="f-group">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
-        <label class="form-label" style="margin:0;">📝 鎖股理由 / 每日追蹤接龍（新紀錄在最上方）</label>
-        <button type="button" class="btn btn-secondary btn-sm" onclick="appendDailyLog()">＋今日追蹤紀錄</button>
+        <label class="f-label" style="margin:0;">鎖股理由 / 追蹤日記（新紀錄在最上方）</label>
+        <button type="button" class="btn btn-dark btn-sm" onclick="appendTodayLog()">＋今日追蹤紀錄</button>
       </div>
-      <textarea id="w-reason" placeholder="例：12/22：均線糾結剛帶量突破，價格50元以下親民，續觀察。"></textarea>
+      <textarea id="w-reason" placeholder="例：12/22：均線糾結剛帶量突破月線，價格50元以下親民。"></textarea>
     </div>
-
-    <button class="btn btn-primary btn-block" onclick="saveWatchItem()">儲存鎖股卡片</button>
+    <button class="btn btn-primary btn-block" onclick="saveWatch()">儲存鎖股卡片</button>
   </div>
 </div>
 
-<!-- CLOSE POSITION MODAL -->
-<div class="modal-backdrop" id="close-modal">
-  <div class="modal-sheet">
+<!-- CLOSE MODAL -->
+<div class="modal-bg" id="close-modal">
+  <div class="modal">
     <div class="modal-head">
-      <h3 class="modal-title">結案出場覆盤</h3>
-      <button class="btn btn-secondary btn-sm" onclick="closeModal('close-modal')">關閉</button>
+      <h3>賣出結案並寫覆盤</h3>
+      <button class="btn btn-dark btn-sm" onclick="closeModal('close-modal')">關閉</button>
     </div>
     <input type="hidden" id="c-id" />
-    <div class="form-row">
-      <div class="form-group">
-        <label class="form-label">實際賣出價</label>
-        <input type="number" id="c-exit-price" step="0.01" placeholder="輸入成交賣價" />
+    <div class="grid-2 f-group">
+      <div>
+        <label class="f-label">實際賣出價</label>
+        <input type="number" id="c-price" step="0.01" />
       </div>
-      <div class="form-group">
-        <label class="form-label">結案類型</label>
-        <select id="c-result-type">
+      <div>
+        <label class="f-label">出場類型</label>
+        <select id="c-type">
           <option value="停利出場">停利出場</option>
           <option value="嚴守停損">嚴守停損</option>
-          <option value="分批減碼後全出">分批減碼後全出</option>
+          <option value="分批減碼全出">分批減碼全出</option>
         </select>
       </div>
     </div>
-    <div class="form-group">
-      <label class="form-label">📝 出場 / 停損停利理由</label>
-      <textarea id="c-exit-reason" placeholder="例：獲利達10%後收盤跌破MA5，依紀律停利出場。"></textarea>
+    <div class="f-group">
+      <label class="f-label">📝 出場 / 停損停利理由</label>
+      <textarea id="c-reason" placeholder="記錄本次賣出是否遵守紀律、哪裡可以更好..."></textarea>
     </div>
-    <button class="btn btn-primary btn-block" onclick="confirmClosePosition()">確認結案，移至歷史覆盤</button>
+    <button class="btn btn-primary btn-block" onclick="confirmClose()">確認結案，存入歷史覆盤</button>
   </div>
 </div>
 
 <!-- SETTINGS MODAL -->
-<div class="modal-backdrop" id="settings-modal">
-  <div class="modal-sheet">
+<div class="modal-bg" id="settings-modal">
+  <div class="modal">
     <div class="modal-head">
-      <h3 class="modal-title">⚙️ 設定與資料備份</h3>
-      <button class="btn btn-secondary btn-sm" onclick="closeModal('settings-modal')">關閉</button>
+      <h3>⚙️ 設定與資料備份</h3>
+      <button class="btn btn-dark btn-sm" onclick="closeModal('settings-modal')">關閉</button>
     </div>
-    <p class="section-desc" style="margin-bottom:14px;">
-      所有紀錄皆儲存在<strong>此瀏覽器的本機空間</strong>，不會上傳雲端。換手機或清快取前請先匯出 JSON 備份。
+    <p style="font-size:12.5px;color:var(--muted);margin:0 0 14px;">
+      所有紀錄只存在<strong>這支手機的瀏覽器本機</strong>，不會上傳雲端。換裝置或清快取前請先匯出 JSON 備份。
     </p>
     <div style="display:flex;flex-direction:column;gap:10px;">
-      <button class="btn btn-primary btn-block" onclick="exportData()">⬇️ 匯出備份檔 (JSON)</button>
-      <label class="btn btn-secondary btn-block" style="cursor:pointer;">
+      <button class="btn btn-primary btn-block" onclick="exportBackup()">⬇️ 匯出備份檔 (JSON)</button>
+      <label class="btn btn-dark btn-block" style="cursor:pointer;">
         ⬆️ 匯入備份檔 (JSON)
-        <input type="file" accept=".json" onchange="importData(event)" style="display:none;" />
+        <input type="file" accept=".json" onchange="importBackup(event)" style="display:none;" />
       </label>
-      <button class="btn btn-danger btn-block" onclick="resetDemoData()">🔄 重置為預設範例資料</button>
+      <button class="btn btn-red btn-block" onclick="resetDemo()">🔄 重置為預設範例資料</button>
     </div>
   </div>
 </div>
 
 <script>
-const STORAGE_KEY = 'daily_stock_picker_v2';
+const STORAGE_KEY = 'daily_stock_picker_v3';
 
-function getTodayShort() {
+function todayStr() {
   const d = new Date();
   return `${d.getMonth() + 1}/${d.getDate()}`;
 }
 
-function getTickSize(price) {
-  if (price < 10) return 0.01;
-  if (price < 50) return 0.05;
-  if (price < 100) return 0.1;
-  if (price < 500) return 0.5;
-  if (price < 1000) return 1;
+function tickSize(p) {
+  if (p < 10) return 0.01;
+  if (p < 50) return 0.05;
+  if (p < 100) return 0.1;
+  if (p < 500) return 0.5;
+  if (p < 1000) return 1;
   return 5;
 }
 
-function roundToTick(val, tick) {
-  return Math.round(Math.round(val / tick) * tick * 100) / 100;
+function roundTick(v, t) {
+  return Math.round(Math.round(v / t) * t * 100) / 100;
 }
 
-function showToast(msg) {
+function toast(msg) {
   const el = document.getElementById('toast');
   el.textContent = msg;
   el.style.display = 'block';
   setTimeout(() => { el.style.display = 'none'; }, 2000);
 }
 
-const defaultState = {
+const DEFAULT_DATA = {
   watchlist: [
     {
-      id: 'w_sample_1',
+      id: 'w1',
       code: '2609',
       name: '陽明(範例)',
       price: 46.8,
       vol: 1850,
-      volRatio: 1.9,
-      volTag: '',
+      volRatio: '2.1',
+      volTag: '爆大量 (≥2倍)',
       days: 2,
       kline: '大紅K',
       shadows: ['幾乎無影線'],
+      aboveMa20: true,
       maAligned: true,
-      aboveMa20: true,
       seasonPress: false,
-      reason: '【範例】均線糾結兩週後剛帶量突破月線，價格在50元以下親民好入手，等收盤確認紅K出手。'
-    },
-    {
-      id: 'w_sample_2',
-      code: '2208',
-      name: '台船(範例)',
-      price: 16.75,
-      vol: 6175,
-      volRatio: 2.3,
-      volTag: '爆大量 (≥2倍)',
-      days: 1,
-      kline: '中紅K',
-      shadows: ['長上影線'],
-      maAligned: false,
-      aboveMa20: true,
-      seasonPress: true,
-      reason: '12/18：爆大量，均線糾結後上漲，三線多排觀察後續是否突破季線。'
+      reason: '12/20：爆大量收大紅K且幾乎無影線，準備隔天盤中確認出手。
+12/18：均線糾結兩週後剛帶量突破月線，價格在50元以下親民好入手。'
     }
   ],
-  holdings: [],
+  holdings: [
+    {
+      id: 'h1',
+      code: '2344',
+      name: '華邦電(範例)',
+      buyDate: '12/19',
+      buyPrice: 24.5,
+      shares: 240,
+      stopPrice: 23.6,
+      days: 3,
+      currPrice: 25.1,
+      ma5: 24.8,
+      prevLow: 24.6,
+      flagLowerHigh: false,
+      flagSurgeShadow: false,
+      flagEngulf: false,
+      lockReason: '12/18：低檔帶量站上20MA。',
+      buyReason: '收盤確認紅K、量比達標進場。'
+    }
+  ],
   history: []
 };
 
@@ -734,7 +628,7 @@ function loadState() {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) return JSON.parse(raw);
   } catch (e) {}
-  return JSON.parse(JSON.stringify(defaultState));
+  return JSON.parse(JSON.stringify(DEFAULT_DATA));
 }
 
 function saveState() {
@@ -742,127 +636,125 @@ function saveState() {
 }
 
 function switchTab(tab) {
-  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
   document.getElementById('tab-watchlist').classList.toggle('hidden', tab !== 'watchlist');
   document.getElementById('tab-entry').classList.toggle('hidden', tab !== 'entry');
   document.getElementById('tab-review').classList.toggle('hidden', tab !== 'review');
   if (tab === 'watchlist') renderWatchlist();
+  if (tab === 'entry') renderEntryPicker();
   if (tab === 'review') renderReview();
 }
 
 function switchReviewSub(sub) {
-  document.getElementById('subtab-holding').classList.toggle('active', sub === 'holding');
-  document.getElementById('subtab-history').classList.toggle('active', sub === 'history');
-  document.getElementById('review-holding-container').classList.toggle('hidden', sub !== 'holding');
-  document.getElementById('review-history-container').classList.toggle('hidden', sub !== 'history');
+  document.getElementById('sub-holding').classList.toggle('active', sub === 'holding');
+  document.getElementById('sub-history').classList.toggle('active', sub === 'history');
+  document.getElementById('holding-box').classList.toggle('hidden', sub !== 'holding');
+  document.getElementById('history-box').classList.toggle('hidden', sub !== 'history');
 }
 
 function openModal(id) { document.getElementById(id).classList.add('open'); }
 function closeModal(id) { document.getElementById(id).classList.remove('open'); }
-function openSettingsModal() { openModal('settings-modal'); }
 
-function selectSingleChip(groupId, btn) {
-  document.querySelectorAll(`#${groupId} .chip`).forEach(c => c.classList.remove('selected'));
-  btn.classList.add('selected');
+function pickOne(groupId, btn) {
+  document.querySelectorAll(`#${groupId} .chip`).forEach(c => c.classList.remove('on'));
+  btn.classList.add('on');
 }
 
-function toggleMultiChip(btn, activeClass) {
-  btn.classList.toggle(activeClass);
+function getVolBadge(ratio, tag) {
+  if (tag) {
+    const cls = tag.includes('爆大量') ? 'b-blue' : tag.includes('溫和') ? 'b-green' : 'b-gray';
+    return `<span class="badge ${cls}">${tag}${ratio ? ` (${ratio}x)` : ''}</span>`;
+  }
+  const r = parseFloat(ratio);
+  if (!r || isNaN(r)) return '';
+  if (r >= 2) return `<span class="badge b-blue">爆大量 (≥2倍) (${r}x)</span>`;
+  if (r >= 1.2) return `<span class="badge b-green">溫和出量 (${r}x)</span>`;
+  if (r < 0.8) return `<span class="badge b-gray">量縮 (${r}x)</span>`;
+  return `<span class="badge b-gray">量平 (${r}x)</span>`;
 }
 
-function getVolBadgeInfo(volRatio, volTag) {
-  if (volTag) return { label: volTag, cls: volTag.includes('爆大量') ? 'badge-red' : volTag.includes('溫和') ? 'badge-green' : 'badge-slate' };
-  const r = parseFloat(volRatio);
-  if (!r || isNaN(r)) return null;
-  if (r >= 2) return { label: `🔥 爆大量 (${r}x)`, cls: 'badge-red' };
-  if (r >= 1.2) return { label: `📈 溫和出量 (${r}x)`, cls: 'badge-green' };
-  if (r < 0.8) return { label: `📉 量縮 (${r}x)`, cls: 'badge-blue' };
-  return { label: `量平 (${r}x)`, cls: 'badge-slate' };
-}
-
-function getCertification(item) {
+function getCert(item) {
   const hasUpper = (item.shadows || []).includes('長上影線');
   const r = parseFloat(item.volRatio) || 0;
   if (r >= 2 && hasUpper) {
-    return { text: '⚠️ 爆量長上影線（高檔賣壓重，勿衝動追高）', cls: 'cert-amber' };
+    return { txt: '⚠️ 爆量長上影線，高檔賣壓重（勿追高）', cls: 'st-amber' };
+  }
+  if (!item.aboveMa20) {
+    return { txt: '❌ 股價尚未站上 20MA 月線', cls: 'st-red' };
   }
   if (!item.maAligned) {
-    return { text: '❌ 均線未四線多排', cls: 'cert-red' };
+    return { txt: '❌ 均線未三線多排（5MA>10MA>20MA）', cls: 'st-red' };
   }
-  if (item.maAligned && item.aboveMa20 && (item.kline === '大紅K' || item.kline === '中紅K')) {
-    return { text: `🔥 ${item.kline}起漲認證（優先看）`, cls: 'cert-green' };
+  if (item.vol && item.vol < 1000) {
+    return { txt: '⚠️ 成交量未達 1000 張流動性門檻', cls: 'st-amber' };
   }
-  if (item.maAligned && item.aboveMa20) {
-    return { text: '🟡 多排整理觀察（等出量紅K）', cls: 'cert-amber' };
+  if (item.seasonPress) {
+    return { txt: '🟡 多排但上方有 60MA 季線反壓（留意壓力）', cls: 'st-amber' };
   }
-  return { text: 'ℹ️ 續觀察位階與量能變化', cls: 'cert-blue' };
+  if (item.kline === '大紅K') return { txt: '🔥 1.大紅K起漲認證(優先看)', cls: 'st-green' };
+  if (item.kline === '中紅K') return { txt: '🔥 2.中紅K起漲認證(續觀察)', cls: 'st-green' };
+  if (item.kline === '小紅K') return { txt: '🟡 3.小紅K多排觀察(等放量)', cls: 'st-amber' };
+  return { txt: 'ℹ️ 多排整理中，等待明確紅K表態', cls: 'st-blue' };
 }
 
 function renderWatchlist() {
-  const container = document.getElementById('watchlist-container');
+  const box = document.getElementById('watchlist-box');
   if (!state.watchlist.length) {
-    container.innerHTML = `<div class="empty-state">目前沒有鎖股觀察名單<br>點右上角「＋ 新增鎖股」開始建檔</div>`;
+    box.innerHTML = `<div class="empty">目前沒有鎖股觀察名單<br>點上方「＋ 新增鎖股」開始建檔</div>`;
     return;
   }
-  container.innerHTML = state.watchlist.map(item => {
-    const cert = getCertification(item);
-    const volInfo = getVolBadgeInfo(item.volRatio, item.volTag);
-    const cheapBadge = item.price && item.price < 50 ? `<span class="badge badge-green">親民價</span>` : '';
-    const tags = [];
-    if (item.kline) tags.push(`<span class="badge badge-slate">${item.kline}</span>`);
-    (item.shadows || []).forEach(s => {
-      tags.push(`<span class="badge ${s === '長上影線' ? 'badge-amber' : 'badge-blue'}">${s}</span>`);
-    });
-    if (volInfo) tags.push(`<span class="badge ${volInfo.cls}">${volInfo.label}</span>`);
-    if (item.seasonPress) tags.push(`<span class="badge badge-red">季線反壓</span>`);
-
+  box.innerHTML = state.watchlist.map(w => {
+    const cert = getCert(w);
+    const cheap = w.price && w.price < 50 ? `<span class="badge b-green">親民價</span>` : '';
+    const kTag = w.kline ? `<span class="badge b-red">${w.kline}</span>` : '';
+    const sTags = (w.shadows || []).map(s => `<span class="badge ${s === '長上影線' ? 'b-amber' : 'b-gray'}">${s}</span>`).join('');
+    const vTag = getVolBadge(w.volRatio, w.volTag);
+    const pTag = w.seasonPress ? `<span class="badge b-amber">60MA壓力</span>` : '';
     return `
       <div class="card">
-        <div class="card-top">
+        <div class="w-top">
           <div>
-            <div class="stock-title">${item.code} ${item.name} ${cheapBadge}</div>
-            <div class="meta-line">
-              收盤 <strong>${item.price || '--'}</strong>　量 <span class="vol">${item.vol || '--'}張</span>　追蹤 <strong>${item.days || 0}</strong> 天
-            </div>
+            <div class="w-title">${w.code} ${w.name} ${cheap}</div>
+            <div class="w-meta">收盤 <strong>${w.price || '--'}</strong>　量 <span class="vol">${w.vol || '--'}張</span>　追蹤 <strong>${w.days || 0}</strong> 天</div>
           </div>
-          <div class="day-counter">
-            <button onclick="changeDays('${item.id}', -1)">−</button>
+          <div class="day-box">
+            <button onclick="bumpDays('${w.id}', -1)">-</button>
             <span>天</span>
-            <button onclick="changeDays('${item.id}', 1)">＋</button>
+            <button onclick="bumpDays('${w.id}', 1)">+</button>
           </div>
         </div>
-        <div class="tag-row">${tags.join('')}</div>
-        <div class="cert-box ${cert.cls}">${cert.text}</div>
-        <div class="reason-box">
-          <div class="reason-label">鎖股理由 / 追蹤紀錄（新 → 舊）</div>
-          <div>${item.reason || '（尚未填寫）'}</div>
+        <div class="tag-row">${kTag}${sTags}${vTag}${pTag}</div>
+        <div class="status-banner ${cert.cls}">${cert.txt}</div>
+        <div class="log-box">
+          <div class="log-label">鎖股理由 / 追蹤日記（新 → 舊）</div>
+          <div class="log-text">${w.reason || '（尚未填寫）'}</div>
         </div>
-        <div class="card-actions">
-          <button class="btn btn-secondary btn-sm" onclick="copyCode('${item.code}')">複製股號</button>
-          <button class="btn btn-secondary btn-sm" onclick="openWatchModal('${item.id}')">編輯</button>
-          <button class="btn btn-primary btn-sm" onclick="sendToEntry('${item.id}')">轉入進場</button>
-          <button class="btn btn-danger btn-sm" onclick="deleteWatch('${item.id}')">刪除</button>
+        <div class="w-actions">
+          <button class="btn btn-dark btn-sm" onclick="copyCode('${w.code}')">複製股號</button>
+          <button class="btn btn-dark btn-sm" onclick="openWatchModal('${w.id}')">編輯</button>
+          <button class="btn btn-primary btn-sm" onclick="goEntry('${w.id}')">轉入進場</button>
+          <button class="btn btn-red btn-sm" onclick="delWatch('${w.id}')">刪除</button>
         </div>
       </div>
     `;
   }).join('');
 }
 
-function changeDays(id, delta) {
-  const item = state.watchlist.find(x => x.id === id);
-  if (!item) return;
-  item.days = Math.max(0, (item.days || 0) + delta);
+function bumpDays(id, delta) {
+  const w = state.watchlist.find(x => x.id === id);
+  if (!w) return;
+  w.days = Math.max(0, (w.days || 0) + delta);
   saveState();
   renderWatchlist();
 }
 
-function copyCode(code) {
-  navigator.clipboard?.writeText(code).catch(() => {});
-  showToast(`已複製股號 ${code}`);
+function copyCode(c) {
+  navigator.clipboard?.writeText(c).catch(() => {});
+  toast(`已複製股號 ${c}`);
 }
 
-function deleteWatch(id) {
-  if (!confirm('確定要刪除這檔鎖股觀察嗎？')) return;
+function delWatch(id) {
+  if (!confirm('確定要刪除此鎖股？')) return;
   state.watchlist = state.watchlist.filter(x => x.id !== id);
   saveState();
   renderWatchlist();
@@ -870,31 +762,31 @@ function deleteWatch(id) {
 
 function openWatchModal(id = '') {
   document.getElementById('w-id').value = id;
-  document.getElementById('watch-modal-title').textContent = id ? '編輯鎖股觀察' : '新增鎖股觀察';
-  document.querySelectorAll('#w-kline-group .chip').forEach(c => c.classList.remove('selected'));
-  document.querySelectorAll('#w-shadow-group .chip').forEach(c => c.classList.remove('selected', 'selected-warn'));
+  document.getElementById('w-modal-title').textContent = id ? '編輯鎖股觀察' : '新增鎖股觀察';
+  document.querySelectorAll('#w-kline-chips .chip').forEach(c => c.classList.remove('on'));
+  document.querySelectorAll('#w-shadow-chips .chip').forEach(c => c.classList.remove('on', 'on-amber'));
 
   if (id) {
-    const item = state.watchlist.find(x => x.id === id);
-    if (!item) return;
-    document.getElementById('w-code').value = item.code || '';
-    document.getElementById('w-name').value = item.name || '';
-    document.getElementById('w-price').value = item.price ?? '';
-    document.getElementById('w-vol').value = item.vol ?? '';
-    document.getElementById('w-vol-ratio').value = item.volRatio ?? '';
-    document.getElementById('w-vol-tag').value = item.volTag || '';
-    document.getElementById('w-days').value = item.days ?? 1;
-    document.getElementById('w-ma-aligned').checked = !!item.maAligned;
-    document.getElementById('w-above-ma20').checked = !!item.aboveMa20;
-    document.getElementById('w-season-press').checked = !!item.seasonPress;
-    document.getElementById('w-reason').value = item.reason || '';
-    if (item.kline) {
-      const btn = document.querySelector(`#w-kline-group .chip[data-val="${item.kline}"]`);
-      if (btn) btn.classList.add('selected');
+    const w = state.watchlist.find(x => x.id === id);
+    if (!w) return;
+    document.getElementById('w-code').value = w.code || '';
+    document.getElementById('w-name').value = w.name || '';
+    document.getElementById('w-price').value = w.price ?? '';
+    document.getElementById('w-vol').value = w.vol ?? '';
+    document.getElementById('w-vol-ratio').value = w.volRatio ?? '';
+    document.getElementById('w-vol-tag').value = w.volTag || '';
+    document.getElementById('w-days').value = w.days ?? 1;
+    document.getElementById('w-above-ma20').checked = !!w.aboveMa20;
+    document.getElementById('w-ma-aligned').checked = !!w.maAligned;
+    document.getElementById('w-season-press').checked = !!w.seasonPress;
+    document.getElementById('w-reason').value = w.reason || '';
+    if (w.kline) {
+      const btn = document.querySelector(`#w-kline-chips .chip[data-val="${w.kline}"]`);
+      if (btn) btn.classList.add('on');
     }
-    (item.shadows || []).forEach(s => {
-      const btn = document.querySelector(`#w-shadow-group .chip[data-val="${s}"]`);
-      if (btn) btn.classList.add(s === '長上影線' ? 'selected-warn' : 'selected');
+    (w.shadows || []).forEach(s => {
+      const btn = document.querySelector(`#w-shadow-chips .chip[data-val="${s}"]`);
+      if (btn) btn.classList.add(s === '長上影線' ? 'on-amber' : 'on');
     });
   } else {
     document.getElementById('w-code').value = '';
@@ -904,242 +796,309 @@ function openWatchModal(id = '') {
     document.getElementById('w-vol-ratio').value = '';
     document.getElementById('w-vol-tag').value = '';
     document.getElementById('w-days').value = 1;
-    document.getElementById('w-ma-aligned').checked = false;
     document.getElementById('w-above-ma20').checked = true;
+    document.getElementById('w-ma-aligned').checked = false;
     document.getElementById('w-season-press').checked = false;
     document.getElementById('w-reason').value = '';
   }
   openModal('watch-modal');
 }
 
-// 修改：新紀錄插在最上方，舊紀錄自動往下移
-function appendDailyLog() {
+function appendTodayLog() {
   const ta = document.getElementById('w-reason');
-  const daysInput = document.getElementById('w-days');
-  daysInput.value = (parseInt(daysInput.value, 10) || 0) + 1;
-  const prefix = `${getTodayShort()}：`;
-  const existing = ta.value.trim();
-  ta.value = existing ? `${prefix}
-${existing}` : prefix;
+  const d = document.getElementById('w-days');
+  d.value = (parseInt(d.value, 10) || 0) + 1;
+  const prefix = `${todayStr()}：`;
+  const old = ta.value.trim();
+  ta.value = old ? `${prefix}
+${old}` : prefix;
   ta.focus();
   ta.setSelectionRange(prefix.length, prefix.length);
   ta.scrollTop = 0;
 }
 
-function saveWatchItem() {
+function saveWatch() {
   const code = document.getElementById('w-code').value.trim();
   const name = document.getElementById('w-name').value.trim();
-  if (!code || !name) { showToast('請輸入股號與股名'); return; }
-
+  if (!code || !name) { toast('請輸入股號與股名'); return; }
   const id = document.getElementById('w-id').value;
-  const klineBtn = document.querySelector('#w-kline-group .chip.selected');
-  const shadows = Array.from(document.querySelectorAll('#w-shadow-group .chip.selected, #w-shadow-group .chip.selected-warn')).map(b => b.dataset.val);
-
-  const data = {
+  const kBtn = document.querySelector('#w-kline-chips .chip.on');
+  const shadows = Array.from(document.querySelectorAll('#w-shadow-chips .chip.on, #w-shadow-chips .chip.on-amber')).map(b => b.dataset.val);
+  const obj = {
     id: id || ('w_' + Date.now()),
-    code,
-    name,
+    code, name,
     price: parseFloat(document.getElementById('w-price').value) || 0,
     vol: parseInt(document.getElementById('w-vol').value, 10) || 0,
     volRatio: document.getElementById('w-vol-ratio').value.trim(),
     volTag: document.getElementById('w-vol-tag').value,
     days: parseInt(document.getElementById('w-days').value, 10) || 0,
-    kline: klineBtn ? klineBtn.dataset.val : '',
+    kline: kBtn ? kBtn.dataset.val : '',
     shadows,
-    maAligned: document.getElementById('w-ma-aligned').checked,
     aboveMa20: document.getElementById('w-above-ma20').checked,
+    maAligned: document.getElementById('w-ma-aligned').checked,
     seasonPress: document.getElementById('w-season-press').checked,
     reason: document.getElementById('w-reason').value.trim()
   };
-
   if (id) {
-    const idx = state.watchlist.findIndex(x => x.id === id);
-    if (idx >= 0) state.watchlist[idx] = data;
+    const i = state.watchlist.findIndex(x => x.id === id);
+    if (i >= 0) state.watchlist[i] = obj;
   } else {
-    state.watchlist.unshift(data);
+    state.watchlist.unshift(obj);
   }
   saveState();
   closeModal('watch-modal');
   renderWatchlist();
-  showToast('已儲存鎖股卡片');
+  toast('已儲存鎖股卡片');
 }
 
-function sendToEntry(id) {
-  const item = state.watchlist.find(x => x.id === id);
-  if (!item) return;
-  document.getElementById('entry-code').value = item.code;
-  document.getElementById('entry-name').value = item.name;
-  document.getElementById('entry-ask').value = item.price || '';
-  document.getElementById('entry-lock-reason').value = item.reason || '';
-  switchTab('entry');
+/* ENTRY TAB */
+function renderEntryPicker(selectedId = '') {
+  const sel = document.getElementById('entry-picker');
+  const opts = state.watchlist.map(w =>
+    `<option value="${w.id}" ${w.id === selectedId ? 'selected' : ''}>${w.code} ${w.name}（收盤 ${w.price || '--'}）</option>`
+  ).join('');
+  sel.innerHTML = `<option value="">-- 選擇鎖股名單自動填入 --</option>${opts}`;
+}
+
+function onPickWatchlist(id) {
+  if (!id) return;
+  const w = state.watchlist.find(x => x.id === id);
+  if (!w) return;
+  document.getElementById('entry-code').value = w.code || '';
+  document.getElementById('entry-name').value = w.name || '';
+  document.getElementById('entry-ask').value = w.price || '';
+  document.getElementById('entry-vol').value = w.vol || '';
+  document.getElementById('entry-lock-reason').value = w.reason || '';
+  const br = document.getElementById('entry-buy-reason');
+  if (!br.value.trim()) {
+    br.value = w.reason ? `[鎖股紀錄]
+${w.reason}
+
+[今日買進確認] ` : '';
+  }
   calcEntry();
-  showToast(`已帶入 ${item.code} ${item.name}`);
+  toast(`已帶入 ${w.code} ${w.name}`);
+}
+
+function goEntry(id) {
+  switchTab('entry');
+  renderEntryPicker(id);
+  onPickWatchlist(id);
+}
+
+function clearEntryForm() {
+  document.getElementById('entry-picker').value = '';
+  document.getElementById('entry-code').value = '';
+  document.getElementById('entry-name').value = '';
+  document.getElementById('entry-ask').value = '';
+  document.getElementById('entry-vol').value = '';
+  document.getElementById('entry-gain').value = '';
+  document.getElementById('entry-klow').value = '';
+  document.getElementById('entry-plow').value = '';
+  document.getElementById('entry-lock-reason').value = '';
+  document.getElementById('entry-buy-reason').value = '';
+  document.getElementById('entry-redk-ok').checked = false;
+  updateRedKStatus();
+  calcEntry();
+}
+
+function updateRedKStatus() {
+  const ok = document.getElementById('entry-redk-ok').checked;
+  const b = document.getElementById('entry-redk-banner');
+  if (ok) {
+    b.className = 'status-banner st-green';
+    b.textContent = '🟢 已確認收紅 K！核對價位與停損後即可依紀律出手。';
+  } else {
+    b.className = 'status-banner st-amber';
+    b.textContent = '🟡 忍住，先別進場！確認收紅 K 後再出手。';
+  }
 }
 
 function calcEntry() {
   const budget = parseFloat(document.getElementById('entry-budget').value) || 0;
   const ask = parseFloat(document.getElementById('entry-ask').value) || 0;
-  const gain = parseFloat(document.getElementById('entry-gain').value) || 0;
+  const gain = parseFloat(document.getElementById('entry-gain').value);
   const klow = parseFloat(document.getElementById('entry-klow').value) || 0;
   const plow = parseFloat(document.getElementById('entry-plow').value) || 0;
 
   if (!ask) {
-    document.getElementById('res-order-price').textContent = '--';
-    document.getElementById('res-shares').textContent = '-- 股';
+    document.getElementById('res-order').textContent = '--';
+    document.getElementById('res-tick').textContent = '升降單位：--';
+    document.getElementById('res-shares').textContent = '--';
     document.getElementById('res-stop').textContent = '--';
-    document.getElementById('res-risk').textContent = '--';
+    document.getElementById('res-stop-sub').textContent = '等待輸入漲幅';
+    document.getElementById('res-t10').textContent = '--';
+    document.getElementById('res-t20').textContent = '--';
     return null;
   }
 
-  const tick = getTickSize(ask);
-  const orderPrice = roundToTick(ask + tick, tick);
-  const shares = budget > 0 ? Math.floor(budget / orderPrice) : 0;
+  const t = tickSize(ask);
+  const orderPrice = roundTick(ask + t, t);
+  const usableBudget = Math.max(0, budget - 20);
+  const shares = Math.floor(usableBudget / orderPrice);
   const cost = Math.round(shares * orderPrice);
 
   let stop = 0;
-  let stopRule = '請填入紅K或轉折低點';
-  if (gain >= 5 && klow > 0) {
+  let stopSub = '請填寫紅K/轉折低';
+  if (!isNaN(gain) && gain >= 5 && klow > 0) {
     stop = klow;
-    stopRule = '漲幅≥5% 守進場紅K低點';
-  } else if (gain > 0 && gain < 5 && plow > 0) {
+    stopSub = '≥5% 守紅K最低';
+  } else if (!isNaN(gain) && gain < 5 && plow > 0) {
     stop = plow;
-    stopRule = '漲幅<5% 守上漲轉折低點';
+    stopSub = '<5% 守轉折最低';
   } else if (klow > 0 || plow > 0) {
     stop = Math.max(klow, plow);
-    stopRule = '取較高防守低點';
+    stopSub = '取較高防守低點';
   }
 
-  const riskPct = stop > 0 ? (((stop - orderPrice) / orderPrice) * 100).toFixed(1) : '--';
-  const riskAmt = stop > 0 && shares > 0 ? Math.round((stop - orderPrice) * shares) : 0;
-  const t10 = roundToTick(orderPrice * 1.1, getTickSize(orderPrice * 1.1));
-  const t20 = roundToTick(orderPrice * 1.2, getTickSize(orderPrice * 1.2));
+  const t10 = roundTick(orderPrice * 1.1, tickSize(orderPrice * 1.1));
+  const t20 = roundTick(orderPrice * 1.2, tickSize(orderPrice * 1.2));
 
-  document.getElementById('res-order-price').textContent = orderPrice;
-  document.getElementById('res-tick').textContent = `升降單位：${tick}`;
-  document.getElementById('res-shares').textContent = `${shares} 股`;
-  document.getElementById('res-cost').textContent = `預估金額：$${cost.toLocaleString()}`;
+  document.getElementById('res-order').textContent = orderPrice;
+  document.getElementById('res-tick').textContent = `升降單位：${t}`;
+  document.getElementById('res-shares').textContent = `${shares} 股 / $${cost.toLocaleString()}`;
   document.getElementById('res-stop').textContent = stop > 0 ? stop : '--';
-  document.getElementById('res-stop-rule').textContent = stopRule;
-  document.getElementById('res-risk').textContent = stop > 0 ? `$${riskAmt.toLocaleString()} (${riskPct}%)` : '--';
-  document.getElementById('res-targets').textContent = `+10%：${t10}｜+20%：${t20}`;
+  document.getElementById('res-stop-sub').textContent = stopSub;
+  document.getElementById('res-t10').textContent = t10;
+  document.getElementById('res-t20').textContent = t20;
 
   return { orderPrice, shares, stop, t10, t20 };
 }
 
 function confirmEntry() {
   const code = document.getElementById('entry-code').value.trim();
-  const name = document.getElementById('entry-name').value.trim();
+  const name = document.getElementById('entry-name').value.trim() || code;
   const calc = calcEntry();
-  if (!code || !name || !calc || !calc.orderPrice) {
-    showToast('請填寫股號、股名與委賣價');
+  if (!code || !calc || !calc.orderPrice) {
+    toast('請先填寫股號與委賣價');
     return;
   }
-  const pos = {
-    id: 'p_' + Date.now(),
-    code,
-    name,
-    buyDate: getTodayShort(),
+  state.holdings.unshift({
+    id: 'h_' + Date.now(),
+    code, name,
+    buyDate: todayStr(),
     buyPrice: calc.orderPrice,
     shares: calc.shares || 1,
     stopPrice: calc.stop || 0,
+    days: 1,
     currPrice: calc.orderPrice,
     ma5: calc.orderPrice,
+    prevLow: calc.stop || calc.orderPrice,
+    flagLowerHigh: false,
+    flagSurgeShadow: false,
     flagEngulf: false,
-    flagHighVolShadow: false,
     lockReason: document.getElementById('entry-lock-reason').value.trim(),
     buyReason: document.getElementById('entry-buy-reason').value.trim()
-  };
-  state.holdings.unshift(pos);
+  });
   saveState();
   switchTab('review');
   switchReviewSub('holding');
-  showToast(`已建立 ${code} 持股 Review`);
+  toast(`已轉入 ${code} 持股 Review`);
 }
 
-function getMa5Alert(p) {
-  const pct = p.buyPrice > 0 ? ((p.currPrice - p.buyPrice) / p.buyPrice) * 100 : 0;
-  if (p.stopPrice > 0 && p.currPrice < p.stopPrice) {
-    return { text: '🔴 跌破停損價！立即依紀律全數停損出場', cls: 'cert-red' };
+/* REVIEW TAB */
+function getHoldingStatus(h) {
+  const pct = h.buyPrice > 0 ? ((h.currPrice - h.buyPrice) / h.buyPrice) * 100 : 0;
+  if (h.stopPrice > 0 && h.currPrice < h.stopPrice) {
+    return { title: '🔴 嚴格執行停損', sub: '收盤跌破停損防守價，依紀律全數出場', cls: 'st-red' };
   }
-  if (p.flagEngulf) {
-    return { text: '🔴 出現長黑吞噬！當天全數出場', cls: 'cert-red' };
+  if (h.flagEngulf) {
+    return { title: '🔴 長黑吞噬警示', sub: '空方強勢吞噬，當天依紀律全數出場', cls: 'st-red' };
   }
-  if (pct >= 20 && p.flagHighVolShadow) {
-    return { text: '🟠 獲利≥20%＋爆量長黑/上影線！先停利一半，次日跌全出', cls: 'cert-amber' };
+  if (h.flagSurgeShadow) {
+    return { title: '🟠 高檔爆量警示', sub: '急漲3天+/獲利≥20%＋爆量長黑或長上影線，先停利一半', cls: 'st-amber' };
   }
-  if (pct >= 10 && p.ma5 > 0 && p.currPrice < p.ma5) {
-    return { text: '🟡 獲利已達10%＋收盤跌破MA5！啟動停利出場', cls: 'cert-amber' };
+  if (pct >= 10 && h.ma5 > 0 && h.currPrice < h.ma5) {
+    return { title: '🟡 啟動 MA5 停利', sub: '獲利已達 10% 且收盤跌破 MA5，建議停利出場', cls: 'st-amber' };
   }
-  if (pct < 10 && p.ma5 > 0 && p.currPrice < p.ma5) {
-    return { text: '🟢 獲利未達10%＋跌破MA5（未破停損），續抱觀察', cls: 'cert-green' };
+  if (h.flagLowerHigh) {
+    return { title: '🟡 頭頭低警戒', sub: '收盤未過前高出現頭頭低，留意趨勢轉弱', cls: 'st-amber' };
   }
-  return { text: '🟢 守穩 MA5 與停損價，依紀律續抱', cls: 'cert-green' };
+  return { title: '🟢 續抱觀察中', sub: '股價在安全區間之上，依紀律續抱', cls: 'st-green' };
 }
 
 function renderReview() {
-  document.getElementById('count-holding').textContent = state.holdings.length;
-  document.getElementById('count-history').textContent = state.history.length;
+  document.getElementById('cnt-holding').textContent = state.holdings.length;
+  document.getElementById('cnt-history').textContent = state.history.length;
 
-  const hBox = document.getElementById('review-holding-container');
+  const hBox = document.getElementById('holding-box');
   if (!state.holdings.length) {
-    hBox.innerHTML = `<div class="empty-state">目前沒有持有部位<br>可在「進場計算」確認後自動轉入</div>`;
+    hBox.innerHTML = `<div class="empty">目前沒有持股中部位<br>在「進場計算」確認後會自動轉入</div>`;
   } else {
-    hBox.innerHTML = state.holdings.map(p => {
-      const pct = p.buyPrice > 0 ? (((p.currPrice - p.buyPrice) / p.buyPrice) * 100).toFixed(2) : '0.00';
-      const alert = getMa5Alert(p);
+    hBox.innerHTML = state.holdings.map(h => {
+      const diff = Math.round((h.currPrice - h.buyPrice) * h.shares);
+      const pct = h.buyPrice > 0 ? (((h.currPrice - h.buyPrice) / h.buyPrice) * 100).toFixed(2) : '0.00';
+      const t10 = roundTick(h.buyPrice * 1.1, tickSize(h.buyPrice * 1.1));
+      const t20 = roundTick(h.buyPrice * 1.2, tickSize(h.buyPrice * 1.2));
+      const st = getHoldingStatus(h);
+      const color = diff >= 0 ? '#f87171' : '#34d399';
       return `
         <div class="card">
-          <div class="card-top">
+          <div class="status-banner ${st.cls}" style="margin-top:0;">
+            <div>${st.title}</div>
+            <div style="font-size:12px;font-weight:500;opacity:0.9;margin-top:2px;">${st.sub}</div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;">
             <div>
-              <div class="stock-title">${p.code} ${p.name} <span class="badge ${pct >= 0 ? 'badge-green' : 'badge-red'}">${pct >= 0 ? '+' : ''}${pct}%</span></div>
-              <div class="meta-line">買進 <strong>${p.buyPrice}</strong>（${p.shares}股）｜停損 <strong>${p.stopPrice || '--'}</strong>｜日期 ${p.buyDate}</div>
+              <div style="font-size:18px;font-weight:800;">${h.code} ${h.name}</div>
+              <div style="font-size:12.5px;color:var(--muted);margin-top:3px;">買進 ${h.buyPrice} × ${h.shares}股・持有 ${h.days || 1} 天</div>
+            </div>
+            <div style="text-align:right;color:${color};">
+              <div style="font-size:18px;font-weight:800;">${diff >= 0 ? '+' : ''}${diff}</div>
+              <div style="font-size:12.5px;font-weight:700;">${diff >= 0 ? '+' : ''}${pct}%</div>
             </div>
           </div>
-          <div class="cert-box ${alert.cls}">${alert.text}</div>
-          <div class="form-row">
-            <div class="form-group">
-              <label class="form-label">今日收盤價</label>
-              <input type="number" step="0.01" value="${p.currPrice}" onchange="updateHolding('${p.id}','currPrice', parseFloat(this.value))" />
+          <div class="grid-3" style="margin-bottom:12px;">
+            <div class="target-pill tp-red" style="text-align:center;padding:7px 4px;font-size:12.5px;font-weight:800;">停損 ${h.stopPrice || '--'}</div>
+            <div class="target-pill tp-amber" style="text-align:center;padding:7px 4px;font-size:12.5px;font-weight:800;">+10% ${t10}</div>
+            <div class="target-pill tp-green" style="text-align:center;padding:7px 4px;font-size:12.5px;font-weight:800;">+20% ${t20}</div>
+          </div>
+          <div class="grid-3 f-group">
+            <div>
+              <label class="f-label">最新收盤價</label>
+              <input type="number" step="0.01" id="hp-${h.id}" value="${h.currPrice}" />
             </div>
-            <div class="form-group">
-              <label class="form-label">今日 MA5</label>
-              <input type="number" step="0.01" value="${p.ma5}" onchange="updateHolding('${p.id}','ma5', parseFloat(this.value))" />
+            <div>
+              <label class="f-label">今日 MA5</label>
+              <input type="number" step="0.01" id="hm-${h.id}" value="${h.ma5}" />
+            </div>
+            <div>
+              <label class="f-label">昨日最低點</label>
+              <input type="number" step="0.01" id="hl-${h.id}" value="${h.prevLow || ''}" />
             </div>
           </div>
-          <label class="check-row"><input type="checkbox" ${p.flagHighVolShadow ? 'checked' : ''} onchange="updateHolding('${p.id}','flagHighVolShadow', this.checked)" /><span>爆量長黑 / 長上影線 / 高檔轉折</span></label>
-          <label class="check-row"><input type="checkbox" ${p.flagEngulf ? 'checked' : ''} onchange="updateHolding('${p.id}','flagEngulf', this.checked)" /><span>出現長黑吞噬 / 跌破關鍵前低</span></label>
-          <div class="reason-box">
-            <div class="reason-label">鎖股 → 買進理由</div>
-            <div><strong>鎖：</strong>${p.lockReason || '—'}
-<strong>買：</strong>${p.buyReason || '—'}</div>
+          <div style="margin-bottom:12px;">
+            <label class="plain-check"><input type="checkbox" id="hf1-${h.id}" ${h.flagLowerHigh ? 'checked' : ''} /> <span>收盤未過前高出現頭頭低</span></label>
+            <label class="plain-check"><input type="checkbox" id="hf2-${h.id}" ${h.flagSurgeShadow ? 'checked' : ''} /> <span>急漲3天+/獲利≥20% + 爆量長黑或長上影線</span></label>
+            <label class="plain-check"><input type="checkbox" id="hf3-${h.id}" ${h.flagEngulf ? 'checked' : ''} /> <span>長黑吞噬</span></label>
           </div>
-          <div style="display:flex;gap:8px;">
-            <button class="btn btn-primary btn-sm" style="flex:1;" onclick="openCloseModal('${p.id}')">結案出場覆盤</button>
-            <button class="btn btn-danger btn-sm" onclick="deleteHolding('${p.id}')">刪除</button>
+          <div class="grid-2">
+            <button class="btn btn-dark" style="background:rgba(16,185,129,0.14);border-color:rgba(16,185,129,0.35);color:#34d399;" onclick="saveHoldingStatus('${h.id}')">更新狀態</button>
+            <button class="btn btn-white" onclick="openClose('${h.id}')">賣出結案並寫覆盤</button>
           </div>
         </div>
       `;
     }).join('');
   }
 
-  const histBox = document.getElementById('review-history-container');
+  const histBox = document.getElementById('history-box');
   if (!state.history.length) {
-    histBox.innerHTML = `<div class="empty-state">尚未有結案覆盤紀錄</div>`;
+    histBox.innerHTML = `<div class="empty">尚未有結案覆盤紀錄</div>`;
   } else {
-    histBox.innerHTML = state.history.map(h => {
-      const pct = h.buyPrice > 0 ? (((h.exitPrice - h.buyPrice) / h.buyPrice) * 100).toFixed(2) : '0.00';
+    histBox.innerHTML = state.history.map(x => {
+      const pct = x.buyPrice > 0 ? (((x.exitPrice - x.buyPrice) / x.buyPrice) * 100).toFixed(2) : '0.00';
       return `
         <div class="card">
-          <div class="card-top">
-            <div class="stock-title">${h.code} ${h.name} <span class="badge ${pct >= 0 ? 'badge-green' : 'badge-red'}">${pct >= 0 ? '+' : ''}${pct}%</span></div>
-            <span class="badge badge-slate">${h.resultType}</span>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <div style="font-size:17px;font-weight:800;">${x.code} ${x.name} <span class="badge ${pct >= 0 ? 'b-red' : 'b-green'}">${pct >= 0 ? '+' : ''}${pct}%</span></div>
+            <span class="badge b-gray">${x.exitType}</span>
           </div>
-          <div class="meta-line">買 <strong>${h.buyPrice}</strong> → 賣 <strong>${h.exitPrice}</strong>（${h.shares}股）｜結案 ${h.exitDate}</div>
-          <div class="reason-box">
-            <div class="reason-label">三段式覆盤紀錄</div>
-            <div><strong>鎖：</strong>${h.lockReason || '—'}
-<strong>買：</strong>${h.buyReason || '—'}
-<strong>出：</strong>${h.exitReason || '—'}</div>
+          <div style="font-size:12.5px;color:var(--muted);margin-bottom:10px;">買 ${x.buyPrice} → 賣 ${x.exitPrice}（${x.shares}股）・結案 ${x.exitDate}</div>
+          <div class="log-box" style="margin-bottom:0;">
+            <div class="log-label">三段式覆盤紀錄</div>
+            <div class="log-text"><strong>鎖股：</strong>${x.lockReason || '—'}
+<strong>買進：</strong>${x.buyReason || '—'}
+<strong>出場：</strong>${x.exitReason || '—'}</div>
           </div>
         </div>
       `;
@@ -1147,96 +1106,96 @@ function renderReview() {
   }
 }
 
-function updateHolding(id, field, value) {
-  const p = state.holdings.find(x => x.id === id);
-  if (!p) return;
-  p[field] = value;
+function saveHoldingStatus(id) {
+  const h = state.holdings.find(x => x.id === id);
+  if (!h) return;
+  h.currPrice = parseFloat(document.getElementById(`hp-${id}`).value) || h.currPrice;
+  h.ma5 = parseFloat(document.getElementById(`hm-${id}`).value) || h.ma5;
+  h.prevLow = parseFloat(document.getElementById(`hl-${id}`).value) || 0;
+  h.flagLowerHigh = document.getElementById(`hf1-${id}`).checked;
+  h.flagSurgeShadow = document.getElementById(`hf2-${id}`).checked;
+  h.flagEngulf = document.getElementById(`hf3-${id}`).checked;
   saveState();
   renderReview();
+  toast('已更新持股狀態');
 }
 
-function deleteHolding(id) {
-  if (!confirm('確定要刪除這筆持股嗎？')) return;
-  state.holdings = state.holdings.filter(x => x.id !== id);
-  saveState();
-  renderReview();
-}
-
-function openCloseModal(id) {
-  const p = state.holdings.find(x => x.id === id);
-  if (!p) return;
+function openClose(id) {
+  const h = state.holdings.find(x => x.id === id);
+  if (!h) return;
   document.getElementById('c-id').value = id;
-  document.getElementById('c-exit-price').value = p.currPrice || '';
-  document.getElementById('c-exit-reason').value = '';
+  document.getElementById('c-price').value = h.currPrice || '';
+  document.getElementById('c-reason').value = '';
   openModal('close-modal');
 }
 
-function confirmClosePosition() {
+function confirmClose() {
   const id = document.getElementById('c-id').value;
   const idx = state.holdings.findIndex(x => x.id === id);
   if (idx < 0) return;
-  const p = state.holdings[idx];
-  const exitPrice = parseFloat(document.getElementById('c-exit-price').value) || p.currPrice;
-  const record = {
-    ...p,
-    exitPrice,
-    exitDate: getTodayShort(),
-    resultType: document.getElementById('c-result-type').value,
-    exitReason: document.getElementById('c-exit-reason').value.trim()
-  };
-  state.history.unshift(record);
+  const h = state.holdings[idx];
+  state.history.unshift({
+    ...h,
+    exitPrice: parseFloat(document.getElementById('c-price').value) || h.currPrice,
+    exitType: document.getElementById('c-type').value,
+    exitDate: todayStr(),
+    exitReason: document.getElementById('c-reason').value.trim()
+  });
   state.holdings.splice(idx, 1);
   saveState();
   closeModal('close-modal');
   switchReviewSub('history');
   renderReview();
-  showToast('已結案並存至歷史覆盤');
+  toast('已結案並存入歷史覆盤');
 }
 
-function exportData() {
+function exportBackup() {
   const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = `stock_picker_backup_${getTodayShort().replace('/', '-')}.json`;
+  a.download = `stock_picker_backup_${todayStr().replace('/', '-')}.json`;
   a.click();
-  showToast('已匯出備份檔');
+  toast('已匯出 JSON 備份');
 }
 
-function importData(event) {
-  const file = event.target.files[0];
+function importBackup(e) {
+  const file = e.target.files[0];
   if (!file) return;
-  const reader = new FileReader();
-  reader.onload = (e) => {
+  const r = new FileReader();
+  r.onload = (ev) => {
     try {
-      const parsed = JSON.parse(e.target.result);
-      if (parsed.watchlist && parsed.holdings && parsed.history) {
-        state = parsed;
+      const p = JSON.parse(ev.target.result);
+      if (p.watchlist && p.holdings && p.history) {
+        state = p;
         saveState();
         renderWatchlist();
+        renderEntryPicker();
         renderReview();
         closeModal('settings-modal');
-        showToast('備份匯入成功！');
+        toast('備份匯入成功！');
       } else {
-        showToast('檔案格式不正確');
+        toast('備份格式不符');
       }
     } catch {
-      showToast('無法解析 JSON 檔案');
+      toast('無法讀取檔案');
     }
   };
-  reader.readAsText(file);
+  r.readAsText(file);
 }
 
-function resetDemoData() {
-  if (!confirm('這會清除目前紀錄並還原範例資料，確定嗎？')) return;
-  state = JSON.parse(JSON.stringify(defaultState));
+function resetDemo() {
+  if (!confirm('確定要重置為預設範例資料嗎？')) return;
+  state = JSON.parse(JSON.stringify(DEFAULT_DATA));
   saveState();
   renderWatchlist();
+  renderEntryPicker();
   renderReview();
   closeModal('settings-modal');
-  showToast('已重置為範例資料');
+  toast('已重置為範例資料');
 }
 
 renderWatchlist();
+renderEntryPicker();
 </script>
 </body>
 </html>
